@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Applylog · Job application tracker</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--bg:#f7f8fa;--panel:#fff;--ink:#162427;--sub:#62727a;--line:#e3e8eb;--accent:#08745f;--active:#e1f4ee;--hover:#f4f8f8;--dark:#09594d;--shadow:0 2px 3px #173c3604}
+:root.dark{color-scheme:dark;--bg:#101618;--panel:#182124;--ink:#e4ecee;--sub:#a0b4bb;--line:#2d3b40;--accent:#78dbc0;--dark:#08745f;--active:#143e36;--hover:#202d31;--shadow:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}button,select{cursor:pointer}button,a,input,textarea,select{outline-offset:3px;outline-color:var(--accent)}
+button,a.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 14px;border:1px solid var(--line);border-radius:9px;font-weight:550;background:var(--panel);text-decoration:none;white-space:nowrap;font-size:13px;color:var(--ink)}
+button:hover,a.btn:hover{background:var(--hover);border-color:var(--sub)}button:disabled{opacity:.52;cursor:wait}.primary{background:#08745f;border-color:#08745f;color:white;box-shadow:0 2px 4px #05423512}.primary:hover{background:#075f50;border-color:#075f50}
+svg{vertical-align:middle;flex-shrink:0}.ghost{background:none;border-color:transparent;padding:7px;color:var(--sub)}.danger{color:#ca4740}.small,small{font-size:12px;color:var(--sub)}small{display:block;font-weight:400}p{margin:6px 0;color:var(--sub)}h1,h2,h3{margin:0;letter-spacing:-.035em;line-height:1.25}h1{font-size:30px}h2{font-size:20px}h3{font-size:16px}b,strong{font-weight:600}
+nav{position:fixed;inset:0 auto 0 0;width:222px;background:var(--panel);border-right:1px solid var(--line);padding:26px 16px 18px;display:flex;flex-direction:column;gap:5px;z-index:3}
+.brand{display:flex;align-items:center;gap:10px;font-size:23px;font-weight:740;letter-spacing:-1px;padding:0 10px;margin-bottom:33px}
+.brand svg{width:33px;height:33px}.eyebrow{font-size:10.5px;font-weight:680;letter-spacing:1.3px;text-transform:uppercase;color:var(--sub);margin:0 12px 8px}
+nav button{border:none;background:transparent;justify-content:flex-start;gap:12px;font-size:14px;font-weight:500;padding:12px;color:var(--sub)}
+nav button.active{background:var(--active);color:var(--accent);font-weight:650}
+.count{background:var(--active);color:var(--accent);border-radius:6px;font-size:11px;padding:1px 6px;margin-left:auto}
+.spacer{flex:1}.workspace{border-top:1px solid var(--line);margin-top:14px;padding:18px 6px 0;display:flex;align-items:center;gap:10px}.avatar{border-radius:50%;display:grid;place-items:center;width:35px;height:35px;background:var(--active);color:var(--accent)}
+main{margin-left:222px;padding:36px clamp(22px,3.4vw,70px);max-width:1620px}
+.row,.head,.tools,.flex{display:flex;align-items:center;gap:10px}.row,.head,.tools{justify-content:space-between}.flex,.tools{flex-wrap:wrap}
+.head{margin-bottom:25px}.head p{font-size:13px}.head .primary{padding:11px 17px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:28px}
+.panel,.stat{border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:var(--shadow);min-width:0}
+.stat{padding:17px 19px;position:relative;overflow:hidden}.stat .label{display:flex;align-items:center;gap:9px;font-weight:550;font-size:13px;color:var(--sub)}
+.sym{width:31px;height:31px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,var(--panel));color:var(--c);border-radius:9px}
+.stat strong{display:block;font-size:32px;letter-spacing:-1px;line-height:1.2;margin:12px 0 4px;font-weight:620}
+.spark{position:absolute;right:16px;top:51px;width:42%;height:44px}.tools{margin:18px 0 14px}
+.segment{display:inline-flex;gap:3px;border:1px solid var(--line);background:var(--panel);padding:4px;border-radius:10px}.segment button{border:0;color:var(--sub);padding:7px 12px;background:none;border-radius:6px}.segment button.active{background:var(--active);color:var(--accent)}
+.search{display:flex;align-items:center;background:var(--panel);color:var(--sub);padding-left:11px;border-radius:9px;border:1px solid var(--line)}
+input,select,textarea{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0;max-width:100%;font-size:13px}.search input{border:0;width:190px;background:none}.tools select{font-size:13px}
+.scroll{overflow:auto}.table{border-collapse:collapse;text-align:left;width:100%;white-space:nowrap}
+th{background:var(--hover);font-size:12px;color:var(--sub);font-weight:500}th,td{padding:13px 18px;border-bottom:1px solid var(--line)}td{font-size:13px}tr:last-child td{border:0}tbody tr:hover{background:var(--hover)}tbody tr{cursor:pointer}
+.role{padding:0;background:transparent;border:0;text-align:left;justify-content:flex-start;gap:12px;font-size:14px;white-space:normal;overflow-wrap:anywhere}.role:hover{background:none;color:var(--accent)}.role small{margin-top:2px}
+.logo{height:36px;width:36px;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;flex-shrink:0;background:#fff;color:#172321;font-size:17px;font-weight:bold;overflow:hidden}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:550;border-radius:20px;padding:4px 10px;background:color-mix(in srgb,var(--c) 10%,var(--panel));color:var(--c);white-space:nowrap}
+.chip:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.dark .chip,.dark .sym{color:color-mix(in srgb,var(--c) 45%,white)}
+.muted{color:var(--sub)}.foot{padding:14px 18px;border-top:1px solid var(--line);font-size:12px;color:var(--sub)}.file{display:flex;align-items:center;gap:6px;font-size:12px}
+.board{display:flex;gap:14px;overflow:auto;min-height:280px;align-items:stretch;padding-bottom:16px}.lane{flex:0 0 245px;background:color-mix(in srgb,var(--sub) 7%,var(--bg));border-radius:13px;padding:12px}.lane .panel{display:block;text-align:left;margin:12px 0;padding:14px;width:100%;white-space:normal;overflow-wrap:anywhere}.lane .row{margin-bottom:10px}
+.month{min-width:650px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.day,.dow{border:1px solid var(--line);border-width:1px 1px 0 0;padding:8px;font-size:12px;min-height:98px}.dow{min-height:0;text-align:center;color:var(--sub);background:var(--hover)}.day.now{background:var(--active)}.day button{display:block;width:100%;font-size:11px;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;background:var(--active);border:none;padding:4px;margin-top:4px}.day button.deadline{background:#ffedd6;color:#945304}
+.pad{padding:20px}.stack{display:grid;gap:12px}.pad p{line-height:1.65}.blank{text-align:center;padding:56px 20px}.blank button{margin-top:15px}
+dialog{width:min(600px,94vw);max-height:90dvh;border:1px solid var(--line);padding:0;border-radius:17px;color:var(--ink);background:var(--panel);box-shadow:0 40px 140px #061a2440}dialog::backdrop{background:#0f222950;backdrop-filter:blur(3px)}
+dialog header{position:sticky;top:0;z-index:1;background:var(--panel);padding:15px 22px;border-bottom:1px solid var(--line)}dialog .body{padding:22px;overflow-wrap:anywhere}dialog footer{display:flex;align-items:center;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
+.fields{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}label{display:grid;gap:6px;font-size:13px;font-weight:560}label input,label select,label textarea{font-weight:400;width:100%}.wide{grid-column:1/-1}textarea{resize:vertical;min-height:78px}.check{display:flex;align-items:center}.check input{width:auto;accent-color:var(--accent)}dialog p{white-space:pre-wrap}
+.timeline{border-left:2px solid var(--line);padding-left:15px;margin:20px 0 0;font-size:13px}.timeline div{margin:12px 0;position:relative}.timeline div:before{content:"";position:absolute;top:6px;left:-20px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+details{margin-top:16px}summary{cursor:pointer;font-weight:550}#toast{position:fixed;inset:auto 18px 20px auto;background:#163632;color:white;padding:14px 20px;border-radius:10px;max-width:min(390px,90vw);z-index:10}#toast:empty{display:none}
+@media(max-width:1150px){nav{width:190px;padding:22px 10px}main{margin-left:190px;padding:26px 20px}.stat{padding:15px}.stats{gap:10px}.search input{width:145px}th,td{padding:12px}.segment button{padding:7px 9px}}
+@media(max-width:960px){nav{position:static;width:100%;height:auto;flex-direction:row;align-items:center;overflow:auto;border-right:none;border-bottom:1px solid var(--line);padding:11px}nav .eyebrow,.workspace,.spacer{display:none}.brand{margin:0;font-size:19px}.brand svg{width:27px;height:27px}nav button{padding:10px;font-size:13px;gap:7px}main{margin:0}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat strong{font-size:26px}.spark{top:45px}}
+@media(max-width:620px){main{padding:21px 13px}h1{font-size:24px}.head{align-items:flex-start;margin-bottom:17px}.head .primary{padding:9px;font-size:12px}.head p{font-size:12px}.stat{padding:12px}.stat .label{font-size:12px;gap:6px}.stat small{font-size:11px}.spark{width:35%;height:36px;right:10px}.stats{margin-bottom:15px}.segment{width:100%}.segment button{flex:1}.tools .flex{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto}.search input{width:100%}.table.mobile th,.table.mobile td:nth-child(n+3){display:none}.table.mobile td{padding:12px 8px;white-space:normal}.table.mobile td:nth-child(2){text-align:right}.role{font-size:13px;gap:7px}.fields{grid-template-columns:1fr}.pad,dialog .body{padding:15px}.pad.row{flex-wrap:wrap}.head{gap:6px}.board{scroll-snap-type:x mandatory}.lane{scroll-snap-align:start}}
+body:has(dialog[open]){overflow:hidden}
+.role,.pad b,.pad p,dialog p{overflow-wrap:anywhere}.head,.stat,.pad,.panel{min-width:0}
+.stat .label{line-height:1.2}.stack{grid-template-columns:minmax(0,1fr)}
+nav button:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent)}
+@media(max-width:960px){.head p:after{content:""}.head p{margin-bottom:0}}
+.session-label{display:none}@media(max-width:960px){.session-label{display:block;margin-top:4px}}
+</style>
+</head>
+<body>
+<nav id="nav" aria-label="Workspace"></nav>
+<main id="main"><p>Loading workspace…</p></main>
+<dialog id="dialog" aria-label="Workspace action"></dialog>
+<div role="status" id="toast"></div>
+<script>
+"use strict";
+const stages = ['Draft','Applied','Shortlisted','Assessment','Interview','Offer','Rejected','Withdrawn'];
+const positive = ['Shortlisted','Assessment','Interview','Offer'];
+const iso = d => d.toISOString().slice(0,10);
+const indiaDay = (now = Date.now()) => iso(new Date(now + 19800000));
+const shift = (s,n) => iso(new Date(Date.parse(s+'T00:00:00Z') + n*86400000));
+const normalize = s => String(s || '').trim().toLowerCase().replace(/\s+/g,' ');
+const submitted = job => job.stage !== 'Draft';
+const openJob = job => !['Draft','Rejected','Withdrawn','Offer'].includes(job.stage);
+const reached = (job,steps) => job.milestones.some(s=>steps.includes(s));
+function waiting(job,now=Date.now()){
+  return Boolean(openJob(job) && job.date && !reached(job,positive) &&
+    now - Date.parse(job.date+'T'+(job.time || '00:00')+':00+05:30') >= 604800000);
+}
+function metrics(jobs,now=Date.now()){
+  const sent = jobs.filter(submitted);
+  const count = predicate => sent.filter(predicate).length;
+  const passed=count(j=>reached(j,positive));
+  return {sent:sent.length,companies:new Set(sent.map(j=>normalize(j.company))).size,passed,
+    active:count(openJob),interviews:count(j=>reached(j,['Interview'])),
+    offers:count(j=>reached(j,['Offer'])),rejected:count(j=>j.stage==='Rejected'),
+    waiting:count(j=>waiting(j,now)),pending:count(j=>!j.confirmed),
+    rate:sent.length?Math.round(passed*100/sent.length)+'%':'—'};
+}
+function revise(job,patch,at,reason,correction=false){
+  const next={...job,...patch};
+  next.milestones=correction || next.stage==='Draft' ? [] : [...(job.milestones || [])];
+  if(positive.includes(next.stage) && !next.milestones.includes(next.stage)) next.milestones.push(next.stage);
+  if(next.stage==='Draft'){next.date='';next.time='';next.confirmed=false;}
+  if(!openJob(next)) next.due='';
+  const moved = job.stage!==next.stage;
+  const detail = (moved ? (job.stage ? job.stage+' → ' : '')+next.stage+' · ' : '')+reason;
+  next.history=[{at,detail},...(job.history || [])];
+  return next;
+}
+function classify(message){
+  const s=normalize(message.split(/\n(?:>|on .+ wrote:|from:)/i)[0]);
+  const patterns=[
+    ['Rejected',/unfortunately|not (?:be )?(?:moving|proceeding)|other candidates|unsuccessful|regret to inform/],
+    ['Offer',/pleased to offer|offer letter|extend (?:an? )?offer/],
+    ['Interview',/invite you (?:for|to) (?:an? )?(?:\w+ )?interview|schedule (?:your|an) interview|interview (?:invitation|scheduled)/],
+    ['Assessment',/complete (?:the |an |your )?(?:online |technical |coding )?(?:assessment|test)|assessment invitation/],
+    ['Shortlisted',/shortlisted|selected for the next round/],
+    ['Receipt',/received your application|thank you for applying|application (?:submitted|received)/]
+  ];
+  const hits=patterns.filter(([,r])=>r.test(s)).map(([k])=>k);
+  if(/not (?:been )?(?:selected|shortlisted)|cancel(?:led|ed)|reschedul|no longer|on hold|do not|if you (?:are|were)|in case/.test(s)) return 'Unclear';
+  return hits.length===1 ? hits[0] : 'Unclear';
+}
+function candidates(jobs,company,role){
+  if(!normalize(company)) return [];
+  return jobs.filter(j=>normalize(j.company)===normalize(company) && (!normalize(role)||normalize(j.role)===normalize(role)));
+}
+function processMessage(state,mail,at,choice){
+  if(state.seen.includes(mail.id)) return 'Already processed';
+  const matches=candidates(state.jobs,mail.company,mail.role);
+  const job=choice ? state.jobs.find(j=>j.id===choice) : matches.length===1 && mail.role.trim() ? matches[0] : null;
+  const event=mail.event;
+  const ambiguous=!job || ![...positive,'Rejected','Receipt'].includes(event) ||
+    (!choice && (job.stage==='Draft' || (event!=='Receipt' && (!openJob(job) || stages.indexOf(event)<stages.indexOf(job.stage)))));
+  if(ambiguous){
+    if(!state.queue.some(q=>q.id===mail.id)) state.queue.unshift(mail);
+    return 'Needs review';
+  }
+  const patch=event==='Receipt'?{confirmed:true,...(job.stage==='Draft'?{stage:'Applied'}:{})}:{stage:event};
+  if(mail.due && ['Interview','Assessment'].includes(event))patch.due=mail.due;
+  state.jobs[state.jobs.indexOf(job)] = revise(job,patch,at,(choice?'Reviewed':'Matched')+' message · '+event);
+  state.seen.push(mail.id);
+  state.queue=state.queue.filter(q=>q.id!==mail.id);
+  return 'Application updated';
+}
+function empty(){ return {jobs:[],resumes:[],queue:[],seen:[]} }
+
+
+function sample(day){
+  const state=empty();
+  state.resumes=['AI Engineer · v3','Automation · v2','Software Engineer · v1'].map((name,i)=>({id:'r'+i,name,created:shift(day,-24+i),sample:true}));
+  const rows=[
+    ['Figma','Product Engineer Intern',0,'Applied',2,'LinkedIn'],
+    ['Razorpay','Automation Engineer',0,'Interview',1,'Careers',2],
+    ['Spotify','Machine Learning Intern',1,'Assessment',0,'LinkedIn',1],
+    ['Notion','Software Engineer',1,'Applied',2,'Wellfound'],
+    ['Google','AI Research Intern',2,'Shortlisted',0,'Careers'],
+    ['Linear','Frontend Engineer',3,'Rejected',2,'LinkedIn'],
+    ['Stripe','Backend Engineer',4,'Interview',2,'Indeed',4],
+    ['Swiggy','ML Engineer',5,'Applied',0,'Instahyre'],
+    ['Notion','AI Engineer',6,'Applied',0,'Careers'],
+    ['Razorpay','Software Engineer',7,'Rejected',2,'LinkedIn'],
+    ['Figma','AI Engineer Intern',9,'Applied',0,'Careers'],
+    ['Linear','Automation Intern',11,'Offer',1,'Wellfound'],
+    ['Google','Software Intern',12,'Applied',2,'LinkedIn'],
+    ['Swiggy','QA Automation Intern',12,'Draft',1,'Internshala']
+  ];
+  state.jobs=rows.map(([company,role,n,stage,v,source,due],i)=>{
+    const date=shift(day,-n);
+    const j=revise({id:'j'+i,company,role,source,platform:'',url:'',resume:'r'+v,
+      jd:['Build and evaluate machine learning models in Python.','Design automated tests and API workflows.','Build reliable software with a cross-functional engineering team.'][v],
+      notes:'Illustrative application for testing.',confirmed:i%3!==0,date,time:'09:00',due:due?shift(day,due):''},
+      {stage},date+'T09:00:00+05:30','Sample record');
+    if(stage==='Offer') j.milestones.unshift('Interview');
+    return j;
+  });
+  state.queue=[{id:'m1',company:'Notion',role:'',text:'Thank you for your time. Unfortunately, we are moving forward with other candidates.',event:'Rejected'},
+    {id:'m2',company:'Figma',role:'',text:'We received your application and will be in touch soon.',event:'Receipt'}];
+  return state;
+}
+
+const $=id=>document.getElementById(id);
+const escapeHTML=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'","&#39;");
+const e=escapeHTML;
+const uid=()=>crypto.randomUUID();
+const stamp=()=>new Date().toISOString();
+const timeNow=()=>new Date(Date.now()+19800000).toISOString().slice(11,16);
+const dayLabel=(s,long=false)=>s?new Date(s+'T00:00:00Z').toLocaleDateString('en-GB',{timeZone:'UTC',day:'numeric',month:'short',...(long?{year:'numeric'}:{})}):'Unknown';
+const paths={
+  apps:'M3 7h18v14H3z M8 7V3h8v4 M3 12q9 4 18 0 M12 12v4',
+  mail:'M3 5h18v14H3z M3 6l9 7 9-7',
+  doc:'M6 3h8l5 5v13H5V3z M14 3v6h5 M8 13h8 M8 17h5',
+  chart:'M4 19V9 M11 19V4 M18 19v-7',
+  moon:'M20 15A9 9 0 0 1 9 3a9 9 0 1 0 11 12Z',
+  sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l1 1 M18 18l1 1 M5 19l1-1 M18 6l1-1',
+  plus:'M12 5v14M5 12h14', close:'M6 6l12 12 M18 6L6 18', search:'M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0 M16 16l5 5',
+  table:'M3 4h18v16H3z M3 10h18 M3 15h18 M9 4v16',
+  board:'M3 4h5v16H3z M10 4h5v11h-5z M17 4h5v13h-5z',
+  calendar:'M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18 M8 14h2 M14 14h2 M8 17h2',
+  right:'M9 6l6 6-6 6',left:'M15 6l-6 6 6 6',
+  account:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M4 21v-2q0-5 8-5t8 5v2',
+  reply:'M9 5L3 11l6 6 M3 11h11q7 0 7 8',
+  award:'M18 9a6 6 0 1 1-12 0 6 6 0 1 1 12 0 M8 14l-1 8 5-3 5 3-1-8',
+  edit:'M4 16L17 3l4 4L8 20l-5 1z M14 6l4 4',clock:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 6v6l4 2'
+};
+const icon=(key,size=18)=>'<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[key]+'"/></svg>';
+const colors=['#62727a','#2867ca','#7a4ec7','#af6818','#007e79','#16804a','#c44951','#62727a'];
+const chip=s=>'<span class="chip" style="--c:'+colors[stages.indexOf(s)]+'">'+e(s)+'</span>';
+const btn=(action,text,cls='',id='',label='')=>'<button type="button" class="'+cls+'" data-act="'+action+'" data-id="'+e(id)+'" '+(label?'aria-label="'+e(label)+'" title="'+e(label)+'"':'')+'>'+text+'</button>';
+const opt=(v,title,v0)=>'<option value="'+e(v)+'" '+(v===v0?'selected':'')+'>'+e(title)+'</option>';
+const opts=(list,v)=>list.map(x=>opt(x,x,v)).join('');
+const input=(label,name,value='',type='text',attrs='')=>'<label>'+label+'<input name="'+name+'" type="'+type+'" value="'+e(value)+'" '+attrs+'></label>';
+const area=(label,name,value='',attrs='')=>'<label class="wide">'+label+'<textarea name="'+name+'" '+attrs+'>'+e(value)+'</textarea></label>';
+const logos={
+Figma:'<rect width="36" height="36" fill="#202124"/><path d="M18 6h-4a4 4 0 0 0 0 8h4" fill="#ff5544"/><path d="M18 6h4a4 4 0 0 1 0 8h-4" fill="#ff9289"/><circle cx="22" cy="18" r="4" fill="#1cbbff"/><path d="M18 14h-4a4 4 0 0 0 0 8h4" fill="#a475ff"/><path d="M18 22h-4a4 4 0 1 0 4 4" fill="#32d8a2"/>',
+Spotify:'<circle cx="18" cy="18" r="15" fill="#25d66c"/><path d="M8 13Q18 10 28 15M10 18Q18 15 26 20M11 23Q17 20 24 24" fill="none" stroke="black" stroke-width="2.6" stroke-linecap="round"/>',
+Razorpay:'<rect width="36" height="36" fill="#2153be"/><path fill="white" d="M10 14L26 5 18 30h-6l6-16-10 6z"/><path fill="#88ceff" d="M9 22l6-4-5 12H6z"/>',
+Google:'<path d="M28 18A10 10 0 0 1 18 28" stroke="#4285f4" fill="none" stroke-width="5"/><path d="M18 28A10 10 0 0 1 8 18" stroke="#34a853" fill="none" stroke-width="5"/><path d="M8 20A10 10 0 0 1 10 12" stroke="#fbbc05" fill="none" stroke-width="5"/><path d="M10 12Q16 4 25 11" stroke="#ea4335" fill="none" stroke-width="5"/><path d="M18 18h12" stroke="#4285f4" stroke-width="5"/>',
+Notion:'<rect x="6" y="6" width="24" height="24" rx="3" stroke="black" fill="white" stroke-width="2"/><text x="9" y="26" font-family="serif" font-weight="bold" font-size="23">N</text>',
+Linear:'<rect width="36" height="36" fill="#5755db"/><circle fill="white" cx="18" cy="18" r="12"/><path d="M5 9l22 22M4 14l18 18M4 19l14 14" stroke="#5755db" stroke-width="2"/>'
+};
+function logo(name){
+ return '<span class="logo">'+(Object.hasOwn(logos,name)?'<svg aria-hidden="true" viewBox="0 0 36 36" width="36" height="36">'+logos[name]+'</svg>':e(name[0]?.toUpperCase()))+'</span>';
+}
+const mark='<svg viewBox="0 0 34 34" fill="none"><rect width="34" height="34" rx="10" fill="#08745f"/><path d="M7 22L16 8l10 15h-7l-4-6-3 5z" fill="white"/><path d="M22 8h6l-3 5z" fill="#9ff5c7"/></svg>';
+let state=sample(indiaDay()),page='Applications',view='Table',filter='All statuses',query='',month=indiaDay().slice(0,7),dark=false,mode='Sample data',timer;
+const resumeName=id=>state.resumes.find(r=>r.id===id)?.name || 'Unknown';
+const filtered=()=>state.jobs.filter(j=> (filter==='All statuses'||filter===j.stage||(filter==='No response'&&waiting(j))||(filter==='No receipt'&&submitted(j)&&!j.confirmed)) && normalize([j.company,j.role,j.source,resumeName(j.resume)].join(' ')).includes(normalize(query)));
+function flash(msg){clearTimeout(timer);$('toast').textContent=msg;timer=setTimeout(()=>$('toast').textContent='',3900)}
+function modal(title,html){
+ const d=$('dialog');d.setAttribute('aria-label',title);
+ d.innerHTML='<header class="row"><h2>'+e(title)+'</h2>'+btn('close',icon('close'),'ghost','','Close')+'</header><div class="body">'+html+'</div>';
+ if(!d.open)d.showModal();d.scrollTop=0;
+}
+const submit=(label,extra='')=>'<footer>'+extra+btn('close','Cancel')+'<button class="primary" type="submit">'+label+'</button></footer>';
+
+
+function spark(jobs,predicate,c,id){
+ const vals=Array.from({length:14},(_,i)=>jobs.filter(j=>j.date===shift(indiaDay(),i-13)&&predicate(j)).length);
+ const pts=vals.map((v,i)=>(i*8)+','+(37-30*v/Math.max(1,...vals))).join(' ');
+ return '<svg class="spark" viewBox="0 0 104 44" aria-label="Applications by submission day over 14 days"><defs><linearGradient id="'+id+'" x2="0" y2="1"><stop stop-color="'+c+'" stop-opacity=".23"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></linearGradient></defs><polygon points="0,44 '+pts+' 104,44" fill="url(#'+id+')"/><polyline points="'+pts+'" stroke="'+c+'" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
+}
+function cards(jobs){
+ const m=metrics(jobs);
+ const data=[
+ ['Applications',m.sent,m.companies+' companies','apps','#0e9478',submitted],
+ ['Positive replies',m.passed,m.rate+' of applications','reply','#457bd5',j=>reached(j,positive)],
+ ['Interviews',m.interviews,'Reached interview','calendar','#8662d0',j=>reached(j,['Interview'])],
+ ['Offers',m.offers,'Offers received','award','#cf8326',j=>reached(j,['Offer'])]];
+ return '<section class="stats">'+data.map(([label,value,hint,key,c,pred])=>'<article class="stat"><div class="label"><span class="sym" style="--c:'+c+'">'+icon(key,17)+'</span>'+label+'</div><strong>'+value+'</strong><small>'+hint+'</small>'+spark(jobs,pred,c,key)+'</article>').join('')+'</section>';
+}
+function render(){
+ const nav=[['Applications','apps'],['Needs review','mail'],['Resumes','doc'],['Analytics','chart']];
+ $('nav').innerHTML='<div class="brand">'+mark+'Applylog</div><div class="eyebrow">Workspace</div>'+
+ nav.map(([title,key])=>btn('page',icon(key)+title+(key==='mail'&&state.queue.length?'<span class="count">'+state.queue.length+'</span>':''),title===page?'active':'',title)).join('')+
+ '<div class="spacer"></div>'+btn('theme',icon(dark?'sun':'moon')+(dark?'Light mode':'Dark mode'))+btn('workspace',icon('account')+'Workspace setup')+
+ '<div class="workspace"><span class="avatar">'+icon('account')+'</span><div><b>'+e(mode)+'</b><small>'+(session?'Private cloud':'Session only')+'</small></div></div>';
+ const actions={
+ Applications:['Track your job search from submission to offer.','add','New application'],
+ 'Needs review':['Check incoming updates before they change your records.','simulate','Test message'],
+ Resumes:['Keep each version linked to the right application.','resume','Add version'],
+ Analytics:['Outcomes grouped by application date.','page','Applications']
+ };
+ const [sub,act,label]=actions[page];
+ $('main').innerHTML='<header class="head"><div><h1>'+page+'</h1><p>'+sub+'</p>'+(!session?'<small class="session-label">'+e(mode)+' · Changes reset on refresh</small>':'')+'</div>'+btn(act,icon(act==='page'?'apps':'plus')+label,'primary','Applications')+'</header><div id="content"></div>';
+ if(page==='Applications'){
+  $('content').innerHTML=cards(state.jobs)+'<section class="tools"><div class="segment">'+['Table','Board','Calendar'].map(v=>btn('view',icon(v.toLowerCase(),16)+v,v===view?'active':'',v)).join('')+'</div><div class="flex"><label class="search">'+icon('search',17)+'<input type="search" id="query" aria-label="Search applications" placeholder="Search applications" value="'+e(query)+'"></label><select id="filter" aria-label="Filter by status">'+opts(['All statuses',...stages,'No response','No receipt'],filter)+'</select></div></section><div id="records"></div>';
+  records();
+ }else if(page==='Analytics'){
+  $('content').innerHTML='<div class="tools"><select aria-label="Date range" id="range">'+opts(['All time','Today','Last 7 days','Last 30 days'],'All time')+'</select><select id="group" aria-label="Group outcomes by">'+opts(['Resume','Source','Role','Company'],'Resume')+'</select></div><section id="summary"></section>';
+  stats();
+ }else if(page==='Resumes'){
+  $('content').innerHTML='<div class="stack">'+(state.resumes.map(r=>{
+   const jobs=state.jobs.filter(j=>j.resume===r.id);
+   return '<article class="panel pad"><div class="row"><div class="flex">'+icon('doc',23)+'<div><b>'+e(r.name)+'</b><small>'+dayLabel(r.created,true)+' · '+(r.path?'Private PDF':'Version label only')+'</small></div></div>'+(r.path?btn('pdf','View PDF','',r.id):'')+'</div><details><summary>'+metrics(jobs).sent+' submitted · '+metrics(jobs).passed+' positive</summary>'+jobs.map(j=>btn('detail',e(j.company+' · '+j.role),'ghost',j.id)).join('')+'</details></article>';
+  }).join('')||blank('No resume versions','Add a version label, then select it on an application.'))+'</div>';
+ }else{
+  $('content').innerHTML='<div class="stack">'+(state.queue.map(m=>'<article class="panel pad"><div class="row"><b>'+e(m.company)+'</b><small>'+e(m.event)+'</small></div><p>'+e(m.text)+'</p>'+btn('review','Review message','',m.id)+'</article>').join('')||blank('All caught up','Messages with uncertain matches will appear here.'))+'<small>Test messages only. Gmail is not connected.</small></div>';
+ }
+}
+function blank(title,hint){return '<div class="panel blank"><h3>'+title+'</h3><p>'+hint+'</p></div>'}
+const titleOf=j=>logo(j.company)+'<span>'+e(j.role)+'<small>'+e(j.company)+'</small></span>';
+function records(){
+ const rows=filtered();
+ const out=$('records');
+ if(!rows.length && view!=='Calendar'){
+  out.innerHTML='<div class="panel blank"><h3>'+(state.jobs.length?'No matching applications':'Add your first application')+'</h3>'+btn(state.jobs.length?'resetFilters':'add',state.jobs.length?'Clear filters':'New application')+'</div>';return;
+ }
+ if(view==='Table'){
+  out.innerHTML='<div class="panel scroll"><table class="table mobile"><thead><tr><th>Role &amp; company</th><th>Status</th><th>Applied</th><th>Source</th><th>Resume</th><th></th></tr></thead><tbody>'+
+  rows.map(j=>'<tr data-act="detail" data-id="'+e(j.id)+'"><td>'+btn('detail',titleOf(j),'role',j.id)+'</td><td>'+chip(j.stage)+(waiting(j)?'<small>No response</small>':'')+'</td><td>'+ (submitted(j)?dayLabel(j.date):'—')+(j.due?'<small>Due '+dayLabel(j.due)+'</small>':'')+'</td><td class="muted">'+e(j.source||'—')+'</td><td><span class="file">'+icon('doc',15)+e(resumeName(j.resume))+'</span></td><td>'+btn('edit',icon('edit',16),'ghost',j.id,'Edit '+j.company+' application')+'</td></tr>').join('')+
+  '</tbody></table><div class="foot">'+rows.length+' of '+state.jobs.length+' records · Drafts excluded from totals</div></div>';
+ }else if(view==='Board'){
+  out.innerHTML='<div class="board">'+[...stages.slice(1),'Draft'].map(s=>{
+   const group=rows.filter(j=>j.stage===s);
+   return '<div class="lane"><div class="row">'+chip(s)+'<b>'+group.length+'</b></div>'+group.map(j=>btn('detail','<span class="row">'+logo(j.company)+e(j.company)+'</span>'+e(j.role)+'<small>'+ (j.due?'Due '+dayLabel(j.due):dayLabel(j.date))+'</small>','panel',j.id)).join('')+'</div>';
+  }).join('')+'</div><small>Open a card to change its stage.</small>';
+ }else{
+  const start=month+'-01',first=shift(start,-new Date(start).getUTCDay());
+  const days=Array.from({length:42},(_,i)=>shift(first,i));
+  out.innerHTML='<div class="panel scroll"><div class="row pad"><h3>'+new Date(start).toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})+'</h3><div class="flex">'+btn('prev',icon('left'),'ghost','','Previous month')+btn('today','Today')+btn('next',icon('right'),'ghost','','Next month')+'</div></div><div class="month">'+
+   'Sun Mon Tue Wed Thu Fri Sat'.split(' ').map(s=>'<div class="dow">'+s+'</div>').join('')+
+   days.map(d=>'<div class="day '+(d===indiaDay()?'now':d.startsWith(month)?'':'muted')+'">'+Number(d.slice(-2))+
+    rows.map(j=> (j.date===d?btn('detail',e(j.company+' · Applied'),'',j.id):'')+(j.due===d?btn('detail',e(j.company+' · Due'),'deadline',j.id):'')).join('')+'</div>').join('')+
+   '</div><div class="foot">Submission dates and deadlines · India time</div></div>';
+ }
+}
+function stats(){
+ const days=[0,1,7,30][$('range').selectedIndex];
+ const jobs=state.jobs.filter(j=>submitted(j)&&(!days||j.date>=shift(indiaDay(),1-days)&&j.date<=indiaDay()));
+ const m=metrics(jobs), groups=new Map();
+ for(const j of jobs){
+  const name=[resumeName(j.resume),j.source||'Unknown',j.role,j.company][$('group').selectedIndex];
+  if(!groups.has(name))groups.set(name,[]);groups.get(name).push(j);
+ }
+ $('summary').innerHTML=cards(jobs)+'<div class="panel scroll"><table class="table"><thead><tr><th>'+e($('group').value)+'</th><th>Applied</th><th>Positive</th><th>Rate</th><th>Rejected</th><th>Offers</th></tr></thead><tbody>'+
+ Array.from(groups,([key,list])=>{const g=metrics(list);return '<tr>'+[key,g.sent,g.passed,g.rate,g.rejected,g.offers].map(v=>'<td>'+e(v)+'</td>').join('')+'</tr>'}).join('')+
+ '</tbody></table><div class="foot">'+m.active+' in progress · '+m.pending+' without a receipt · '+m.waiting+' waiting 7+ days · '+m.rejected+' rejected</div></div><p class="small">Positive replies include shortlists, assessments, interviews and offers. Lines show submissions by day for the last 14 days within the selected group. An application may reach multiple milestones.</p>';
+}
+
+function detail(j){
+ const link=/^https?:\/\//i.test(j.url||'')?'<a class="btn" href="'+e(j.url)+'" target="_blank" rel="noopener noreferrer">Open listing</a>':'';
+ modal('Application details','<div class="row"><div class="role">'+titleOf(j)+'</div>'+chip(j.stage)+'</div><div class="fields" style="margin-top:20px">'+
+ [['Applied',submitted(j)?dayLabel(j.date,true):'Incomplete'],['Receipt',j.confirmed?'Acknowledged':submitted(j)?'Pending':'—'],['Source',j.source||'Unknown'],['Submitted through',j.platform||'Unknown'],['Resume',resumeName(j.resume)],['Next deadline',j.due?dayLabel(j.due,true):'None']].map(([k,v])=>'<div><small>'+k+'</small>'+e(v)+'</div>').join('')+'</div>'+
+ (waiting(j)?'<p>No response in seven days. This application is still open.</p>':'')+
+ '<details open><summary>Job description</summary><p>'+e(j.jd||'No description saved.')+'</p></details>'+
+ (j.notes?'<details open><summary>Notes</summary><p>'+e(j.notes)+'</p></details>':'')+
+ '<div class="timeline"><b>Activity</b>'+j.history.map(h=>'<div>'+e(h.detail)+(h.previousDescription?'<details><summary>Previous job description</summary><p>'+e(h.previousDescription)+'</p></details>':'')+'<small>'+e(new Date(h.at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'}))+' IST</small></div>').join('')+'</div>'+
+ '<footer>'+btn('delete','Delete','ghost danger',j.id)+link+btn('edit',icon('edit',16)+'Edit application','primary',j.id)+'</footer>');
+}
+function jobForm(j={},mail=null){
+ const newItem=!j.id;
+ modal(newItem?'New application':'Edit application','<form id="job" data-id="'+e(j.id)+'" data-mail="'+e(mail?.id)+'"><div class="fields">'+
+ input('Company','company',j.company||mail?.company,'text','required maxlength="90"')+
+ input('Job title','role',j.role||mail?.role,'text','required maxlength="140"')+
+ '<label>Status<select name="stage" id="stage">'+opts(stages,j.stage|| (positive.includes(mail?.event)||mail?.event==='Rejected'?mail.event:'Applied'))+'</select></label>'+
+ input('Submission date · IST','date',newItem&&!mail?indiaDay():j.date,'date','max="'+indiaDay()+'"')+
+ input('Discovered on','source',j.source,'text','placeholder="LinkedIn, Naukri…" maxlength="70"')+
+ input('Submitted through','platform',j.platform,'text','placeholder="Company portal…" maxlength="90"')+
+ '<label>Resume version<select name="resume">'+opt('','Unknown',j.resume)+state.resumes.map(r=>opt(r.id,r.name,j.resume)).join('')+'</select></label>'+
+ input('Next deadline · IST','due',j.due||mail?.due,'date')+
+ '<label class="wide">Job link<input type="url" name="url" maxlength="1000" placeholder="https://" value="'+e(j.url)+'"></label>'+
+ area('Original job description','jd',j.jd,'maxlength="30000" placeholder="Paste the listing to keep a snapshot."')+
+ area('Notes','notes',j.notes,'maxlength="3000"')+
+ '<label class="wide check"><input name="confirmed" type="checkbox" '+(j.confirmed||mail?.event==='Receipt'?'checked':'')+'>Employer acknowledged receipt</label>'+
+ (!newItem?'<label class="wide check"><input name="correction" type="checkbox">Reset previous milestones if the stage was incorrect</label>':'')+
+ '</div><small>Leave the submission date blank when unknown. Drafts do not count toward submissions.</small>'+submit(newItem?'Add application':'Save changes')+'</form>');
+ const sync=()=>{
+  const f=$('job').elements;
+  f.date.disabled=f.stage.value==='Draft';
+  f.confirmed.disabled=f.date.disabled;
+  f.due.disabled=!openJob({stage:f.stage.value});
+ };
+ $('stage').onchange=sync;sync();
+}
+function messageForm(m){
+ if(!m){
+  modal('Test a recruitment message','<form id="simulate"><p>Use a fictional example. Gmail is disconnected. Exact role matches can update this workspace.</p><div class="fields">'+
+   input('Company','company','','text','required maxlength="90"')+
+   input('Role if known','role','','text','maxlength="140"')+
+   area('Message text','text','','required maxlength="1800" placeholder="Please complete the coding assessment…"')+
+   input('Known deadline','due','','date')+'</div>'+submit('Classify message')+'</form>');return;
+ }
+ const sorted=[...state.jobs].sort((a,b)=>Number(normalize(b.company)===normalize(m.company))-Number(normalize(a.company)===normalize(m.company)));
+ modal('Review message','<form id="review" data-id="'+e(m.id)+'"><div class="stack"><b>'+e(m.company)+'</b><p>'+e(m.text)+'</p><label>Link to application<select name="match" required>'+opt('','Select a role','')+sorted.map(j=>opt(j.id,j.company+' · '+j.role+' · '+dayLabel(j.date),'')).join('')+'</select></label><label>Update<select name="event" required>'+opt('','Choose an update',m.event)+opts(['Receipt',...positive,'Rejected'],m.event)+'</select></label>'+input('Known deadline','due',m.due,'date')+btn('newFromMail','Create a new application instead','',m.id)+'</div>'+submit('Apply update',btn('dismiss','Dismiss','ghost danger',m.id))+'</form>');
+}
+function workspace(){
+ const status=session?'Signed in. Changes are saved to your private cloud workspace.':'This preview uses temporary sample or blank data. Closing or refreshing the page clears it. Gmail is disconnected.';
+ modal('Workspace setup','<div class="stack"><p>'+status+'</p>'+
+ (session?btn('logout','Sign out'):btn('blank','Start empty')+btn('samples','Load sample records')+(db?btn('login','Sign in with Google','primary'):'<small>Cloud sign-in and PDF storage require a configured Supabase project. Use sample information only.</small>'))+'</div>');
+}
+function ask(action,title,description,id=''){
+ modal(title,'<p>'+e(description)+'</p><footer>'+btn('close','Cancel')+btn(action,'Confirm','primary',id)+'</footer>');
+}
+function resumeForm(){
+ modal('Add a resume version','<form id="resume"><div class="stack">'+input('Unique version label','name','','text','required maxlength="75" placeholder="AI Engineer · v4"')+
+ (session?'<label>Optional PDF, up to 5 MB<input type="file" name="pdf" accept="application/pdf"></label>':'<small>In the temporary workspace, versions are labels only. No files are read or uploaded.</small>')+'</div>'+submit('Save version')+'</form>');
+}
+
+// Optional hosted mode. Use only the public Supabase URL and publishable key.
+const config={url:'',key:''};
+let session=null,db=null,revision=0,busy=false;
+async function connect(){
+ if(!config.url || !config.key || location.protocol!=='https:')return;
+ const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.49.4');
+ db=createClient(config.url,config.key,{auth:{flowType:'pkce',persistSession:true}});
+ const {data,error}=await db.auth.getSession();
+ if(error)throw error;
+ if(!data.session)return;
+ const {data:userInfo,error:authError}=await db.auth.getUser();
+ if(authError||!userInfo.user)throw Error('Sign in again.');
+ session=userInfo.user;
+ const result=await db.from('tracker_workspaces').select('data,revision').eq('owner',session.id).maybeSingle();
+ if(result.error)throw result.error;
+ if(!result.data){
+  const init=await db.from('tracker_workspaces').insert({owner:session.id,data:empty()});
+  if(init.error)throw init.error;
+ }
+ state=result.data?.data || empty();revision=result.data?.revision||0;mode='My applications';
+}
+async function save(next,message){
+ if(session){
+  const row=await db.from('tracker_workspaces').update({data:next,revision:revision+1})
+   .eq('owner',session.id).eq('revision',revision).select('revision').maybeSingle();
+  if(row.error)throw Error('Cloud save failed. Review the connection and reload before retrying.');
+  if(!row.data) throw Error('Changes in another tab. Refresh to get the latest version.');
+  revision=row.data.revision;
+ }
+ state=next;$('dialog').close();render();flash(message);
+}
+async function guarded(task){
+ if(busy)return;
+ busy=true;const d=$('dialog');const locked=d.open?d:$('main');
+ locked.setAttribute('aria-busy','true');
+ try{await task()}catch(err){
+   const message=err.message || 'Unable to save your changes.';
+   if(d.open){
+    d.querySelector('[role="alert"]')?.remove();const warn=document.createElement('p');warn.className='danger';warn.role='alert';warn.textContent=message;
+    d.querySelector('.body').append(warn);warn.scrollIntoView({block:'nearest'});
+   }else flash(message);
+ }finally{busy=false;locked.removeAttribute('aria-busy')}
+}
+async function addVersion(next,file,name){
+ if(!name||next.resumes.some(r=>normalize(r.name)===normalize(name)))throw Error('Enter a unique version label.');
+ const r={id:uid(),name,created:indiaDay()};
+ if(session && file?.size){
+  if(file.size>5242880 || file.type!=='application/pdf' || await file.slice(0,5).text()!=='%PDF-')throw Error('Select a valid PDF under 5 MB.');
+  r.path=session.id+'/'+r.id+'.pdf';
+  const up=await db.storage.from('tracker-resumes').upload(r.path,file,{upsert:false});
+  if(up.error)throw Error('PDF upload failed.');
+ }
+ next.resumes.unshift(r);
+ await save(next,'Resume version added');
+}
+
+async function action(a,id){
+ const j=state.jobs.find(j=>j.id===id),m=state.queue.find(q=>q.id===id);
+ if(a==='close')return $('dialog').close();
+ if(a==='page'){page=id;render();return}
+ if(a==='view'){view=id;render();return}
+ if(a==='theme'){dark=!dark;document.documentElement.classList.toggle('dark',dark);render();return}
+ if(a==='resetFilters'){query='';filter='All statuses';render();return}
+ if(a==='workspace')return workspace();
+ if(a==='blank'||a==='samples')return ask(a+'OK','Replace temporary data?','This clears your current temporary applications, version labels and messages.');
+ if((a==='blankOK'||a==='samplesOK')&&!session){
+  mode=a==='blankOK'?'My applications':'Sample data';
+  query='';filter='All statuses';page='Applications';view='Table';
+  return save(a==='blankOK'?empty():sample(indiaDay()),'Workspace ready');
+ }
+ if(a==='login'&&db&&!session){
+  const result=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
+  if(result.error)throw Error('Google sign-in is unavailable.');
+  return;
+ }
+ if(a==='logout'&&session){const result=await db.auth.signOut();if(result.error)throw Error('Sign-out failed. Try again.');location.reload();return;}
+ if(a==='detail'&&j)return detail(j);
+ if(a==='edit'&&j)return jobForm(j);
+ if(a==='add')return jobForm();
+ if(a==='delete'&&j)return ask('deleteOK','Delete application?',j.company+' · '+j.role+' and its timeline will be removed.',id);
+ if(a==='deleteOK'&&j){const next=structuredClone(state);next.jobs=next.jobs.filter(x=>x.id!==id);return save(next,'Application deleted')}
+ if(['prev','next','today'].includes(a)){
+  month=a==='today'?indiaDay().slice(0,7):shift(month+'-01',a==='next'?32:-1).slice(0,7);records();return;
+ }
+ if(a==='resume')return resumeForm();
+ if(a==='pdf'&&session){
+   const r=state.resumes.find(r=>r.id===id);
+   if(!r?.path?.startsWith(session.id+'/'))throw Error('File unavailable.');
+   const result=await db.storage.from('tracker-resumes').createSignedUrl(r.path,60);
+   if(result.error)throw Error('Unable to open the PDF.');
+   modal(r.name,'<p>This private link expires in 60 seconds.</p><a class="btn" href="'+e(result.data.signedUrl)+'" target="_blank" rel="noopener noreferrer">View PDF</a>');return;
+ }
+ if(a==='simulate')return messageForm(null);
+ if(a==='review'&&m)return messageForm(m);
+ if(a==='newFromMail'&&m)return jobForm({},m);
+ if(a==='dismiss'&&m){
+  const next=structuredClone(state);next.queue=next.queue.filter(q=>q.id!==id);next.seen.push(id);return save(next,'Message dismissed');
+ }
+}
+function applyForm(next,fields,id,mailId,now){
+ const old=next.jobs.find(j=>j.id===id);
+ if(id&&!old)throw Error('Record no longer available.');
+ if(!fields.role||!fields.company)throw Error('Enter a company and role.');
+ if(fields.url&&!/^https?:\/\//i.test(fields.url))throw Error('Use an HTTP or HTTPS link.');
+ const {correction,...patch}=fields;
+ patch.confirmed=fields.confirmed==='on';
+ patch.date=fields.date||'';
+ patch.due=fields.due||'';
+ patch.time=patch.date===old?.date?old.time:patch.date===indiaDay()?timeNow():'00:00';
+ const changes=[];
+ if(old&&old.resume!==patch.resume)changes.push('resume '+resumeName(old.resume)+' → '+resumeName(patch.resume));
+ if(old&&old.jd!==patch.jd)changes.push('description corrected');
+ if(correction)changes.push('milestones reset');
+ const j=revise(old||{id:uid()},patch,now,changes.join(', ')||(old?'Manual edit':'Application recorded'),Boolean(correction));
+ if(old&&old.jd!==patch.jd) j.history[0].previousDescription=old.jd;
+ if(old)next.jobs[next.jobs.indexOf(old)]=j;else next.jobs.unshift(j);
+ if(mailId){
+  next.seen.push(mailId);next.queue=next.queue.filter(q=>q.id!==mailId);
+ }
+ return next;
+}
+async function handleForm(f){
+ const raw=new FormData(f),v=Object.fromEntries([...raw.entries()].map(([k,v])=>[k,typeof v==='string'?v.trim():v]));
+ const next=structuredClone(state),id=f.dataset.id;
+ if(f.id==='job'){
+  applyForm(next,v,id,f.dataset.mail,stamp());
+  query='';filter='All statuses';
+  if(f.dataset.mail)page='Applications';
+  if(view==='Calendar')month=(v.date||v.due||indiaDay()).slice(0,7);
+  return save(next,'Application saved');
+ }
+ if(f.id==='resume')return addVersion(next,v.pdf,v.name);
+ if(f.id==='simulate'){
+  if(!v.text||!v.company)throw Error('Provide a company and sample message.');
+  const m={...v,id:uid(),event:classify(v.text)};
+  const msg=processMessage(next,m,stamp());return save(next,msg);
+ }
+ if(f.id==='review'){
+  const mail=next.queue.find(m=>m.id===id);
+  if(!mail)throw Error('This message has already been handled.');
+  const msg=processMessage(next,{...mail,event:v.event,due:v.due},stamp(),v.match);
+  return save(next,msg);
+ }
+}
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('[data-act]');if(b)guarded(()=>action(b.dataset.act,b.dataset.id));
+});
+document.addEventListener('submit',ev=>{ev.preventDefault();guarded(()=>handleForm(ev.target))});
+document.addEventListener('input',ev=>{if(ev.target.id==='query'){query=ev.target.value;records()}});
+document.addEventListener('change',ev=>{
+ if(ev.target.id==='filter'){filter=ev.target.value;records()}
+ if(['range','group'].includes(ev.target.id))stats();
+});
+$('dialog').addEventListener('cancel',ev=>{if(busy)ev.preventDefault()});
+dark=window.matchMedia('(prefers-color-scheme: dark)').matches;
+document.documentElement.classList.toggle('dark',dark);
+async function start(){
+ try{await connect();render()}catch{
+  $('main').innerHTML=blank('Cloud workspace unavailable','Check your configuration and refresh. Your cloud data has not been replaced.');
+ }
+}
+start();
+</script>
+</body>
+</html>

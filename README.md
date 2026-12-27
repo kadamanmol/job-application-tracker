@@ -2,9 +2,21 @@
 
 **Which resume did I send, who replied, and what needs my attention today?**
 
-Job Application Tracker is a planned web app for engineering students and early-career professionals in India applying off campus. It will bring together the original job description, the exact resume submitted, recruitment updates and upcoming deadlines for each application.
+Job Application Tracker is a web app prototype for engineering students and early-career professionals in India applying off campus. It brings together the original job description, the exact resume submitted, recruitment updates and upcoming deadlines for each application.
 
-> **Project status — planning and specification.** This README describes the intended MVP. There is no runnable application, deployed service or live Gmail integration yet. The project name is provisional.
+> **Project status — interactive prototype.** [Applylog](index.html) is the working name. The sample workspace runs without a build step. Live Gmail sync, a production deployment and security review are pending. All employer activity in the demo is fictional.
+
+### Try the first build
+
+Serve [index.html](index.html) as a static page from a private HTTPS origin. GitHub's file viewer displays source. Opening the repository does not deploy the app.
+
+1. Explore **Applications** in Table, Board and Calendar views. Open a role, change the stage and add a deadline.
+2. In **Needs review**, choose one of the two sample roles for a message. Confirm the update and check **Analytics**.
+3. Choose **Test message** and use the fictional employer `Spotify`, role `Machine Learning Intern` and body `Interview invitation`. An exact match advances the existing record. Omit the role to send the message to review instead.
+4. Use **Resumes** to add a version label, then select it when creating or editing an application.
+5. **Workspace setup → Start empty** clears the demo after confirmation. Changes in sample mode disappear on refresh. Use fictional data only.
+
+The first build uses plain HTML, CSS and JavaScript. It includes an optional Supabase adapter. The React and TypeScript architecture, normalized schema and Gmail worker below describe the intended product.
 
 ## Index
 
@@ -57,6 +69,8 @@ The dashboard now shows **two applications, one employer, one positive response 
 
 ## MVP scope
 
+The following table describes the target MVP. The [setup notes](#getting-started) distinguish working prototype features from planned integrations.
+
 | Area | First release |
 | --- | --- |
 | Account | Google sign-in and one optional Gmail connection per student |
@@ -90,6 +104,8 @@ Employers may skip or repeat stages. Record each transition with its event time,
 Manual edits add a correction to the timeline. Older messages must not silently undo newer decisions. Route conflicts to review.
 
 ## Gmail automation
+
+**Current build:** the test-message form classifies manually entered examples. It does not request mailbox access, fetch mail, send messages or create applications automatically from receipts. The following describes the planned live integration.
 
 ### Connection and synchronization
 
@@ -197,7 +213,17 @@ Commit the application update and its history entry in one transaction. Use an i
 
 ## Getting started
 
-The first milestone is a working application record with a saved job description, a private resume version and an auditable timeline. No package manifest, migrations or deployment configuration are available yet. Installation commands will be added when the first runnable build is committed.
+**Temporary mode** needs only the single HTML file. It starts with synthetic data and holds changes in memory. No package installation, external assets or account is required.
+
+**Optional hosted prototype** uses [the initial migration](supabase/migrations/001_workspace.sql). The prototype stores one versioned JSON document per student and uses revision checks to prevent stale updates. The normalized tables listed above are a later migration target.
+
+1. Use a dedicated test project and review the migration before applying it. It provisions a private bucket and per-owner row policies.
+2. Configure the Google provider in Supabase Auth with the exact callback and allow your private HTTPS origin as a redirect. Only basic authentication is needed.
+3. For a private test deployment, supply the project URL and publishable client key in the `config` object inside the deployed copy of `index.html`. Keep service-role keys, provider secrets and credentials out of the client and repository. The configured client loads Supabase JS from esm.sh.
+4. Sign in from **Workspace setup**. The cloud workspace starts empty. Temporary samples are never copied during sign-in. Signed-in students can attach a PDF of up to 5 MiB to a new version. PDF access uses short-lived signed links.
+5. Test isolation across two synthetic accounts before using real data. Live OAuth, PDF access and database policies require independent integration testing. An interrupted upload can leave an unlinked PDF. Review storage before production use.
+
+The following sections outline configuration for the later Gmail-enabled version.
 
 ### Planned cloud setup
 
@@ -230,6 +256,8 @@ Only public configuration belongs in the browser bundle. Never prefix a secret w
 - Check [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy) and provider terms before any third-party AI processing. Obtain explicit consent before sharing eligible content.
 
 ## Testing and acceptance criteria
+
+[The prototype test suite](tests/tracker.test.mjs) uses Node’s built-in test runner with a minimal in-memory document. It checks state transitions, synthetic message classification, metrics, escaping and generated markup. Browser interaction, accessibility, network access and database authorization still require integration tests.
 
 Use fictional employers, synthetic resumes and test messages. The checklist describes acceptance criteria for the planned build.
 
