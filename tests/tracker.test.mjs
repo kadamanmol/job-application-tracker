@@ -73,3 +73,8 @@ return results;
 const source = harness + script.slice(0, script.lastIndexOf('\nstart();')) + '\n' + run;
 const checks = runInNewContext('(function(){'+source+'})()',{}, {timeout:5000});
 for (const [label,result] of checks) test(label,()=>assert.equal(result,true));
+
+const authCases=await readFile(new URL('./auth.cases.js',import.meta.url),'utf8');
+const authSource=harness+script.slice(0,script.lastIndexOf('\nstart();'))+'\n'+authCases;
+const authChecks=await runInNewContext('(async function(){'+authSource+'})()',{URLSearchParams},{timeout:5000});
+for(const [label,passed] of authChecks)test('auth · '+label,()=>assert.equal(passed,true));

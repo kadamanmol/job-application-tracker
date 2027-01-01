@@ -12,8 +12,9 @@
 <link rel="stylesheet" href="ui/resumes.css">
 <link rel="stylesheet" href="ui/analytics.css">
 <link rel="stylesheet" href="ui/profile.css">
+<link rel="stylesheet" href="ui/signin.css">
 </head>
-<body>
+<body class="auth-screen">
 <nav id="nav" aria-label="Workspace"></nav>
 <main id="main"><p>Loading workspace…</p></main>
 <dialog id="dialog" aria-label="Workspace action"></dialog>
@@ -25,6 +26,9 @@
 <script src="ui/resumes.js"></script>
 <script src="ui/analytics.js"></script>
 <script src="ui/profile.js"></script>
+<script src="ui/config.js"></script>
+<script src="ui/signin.js"></script>
+<script src="ui/auth.js"></script>
 <script>
 "use strict";
 const stages = ['Draft','Applied','Shortlisted','Assessment','Interview','Offer','Rejected','Withdrawn'];
@@ -205,71 +209,54 @@ function cards(jobs){
 }
 function blank(title,hint){return '<div class="panel blank"><h3>'+title+'</h3><p>'+hint+'</p></div>'}
 const titleOf=j=>logo(j.company)+'<span>'+e(j.role)+'<small>'+e(j.company)+'</small></span>';
-function workspace(){
- const status=session?'Signed in. Changes are saved to your private cloud workspace.':'This preview uses temporary sample or blank data. Closing or refreshing the page clears it. Gmail is disconnected.';
- modal('Workspace setup','<div class="stack"><p>'+status+'</p>'+
- (session?btn('logout','Sign out'):btn('blank','Start empty')+btn('samples','Load sample records')+(db?btn('login','Sign in with Google','primary'):'<small>Cloud sign-in and PDF storage require a configured Supabase project. Use sample information only.</small>'))+'</div>');
-}
 function ask(action,title,description,id=''){
  modal(title,'<p>'+e(description)+'</p><footer>'+btn('close','Cancel')+btn(action,'Confirm','primary',id)+'</footer>');
 }
-// Optional hosted mode. Use only the public Supabase URL and publishable key.
-const config={url:'',key:''};
-let session=null,db=null,revision=0,busy=false;
-async function connect(){
- if(!config.url || !config.key || location.protocol!=='https:')return;
- const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2.49.4');
- db=createClient(config.url,config.key,{auth:{flowType:'pkce',persistSession:true}});
- const {data,error}=await db.auth.getSession();
- if(error)throw error;
- if(!data.session)return;
- const {data:userInfo,error:authError}=await db.auth.getUser();
- if(authError||!userInfo.user)throw Error('Sign in again.');
- session=userInfo.user;
- const result=await db.from('tracker_workspaces').select('data,revision').eq('owner',session.id).maybeSingle();
- if(result.error)throw result.error;
- if(!result.data){
-  const init=await db.from('tracker_workspaces').insert({owner:session.id,data:empty()});
-  if(init.error)throw init.error;
- }
- state=result.data?.data || empty();revision=result.data?.revision||0;mode='My applications';
-}
-async function save(next,message){
- if(session){
-  const row=await db.from('tracker_workspaces').update({data:next,revision:revision+1})
-   .eq('owner',session.id).eq('revision',revision).select('revision').maybeSingle();
-  if(row.error)throw Error('Cloud save failed. Review the connection and reload before retrying.');
-  if(!row.data) throw Error('Changes in another tab. Refresh to get the latest version.');
+async function save(next,message,c=workspaceContext()){
+ requireCurrent(c);
+ if(c.owner){
+  const row=await c.client.from('tracker_workspaces').update({data:next,revision:c.revision+1})
+   .eq('owner',c.owner).eq('revision',c.revision).select('revision').maybeSingle();
+  requireCurrent(c);
+  if(row.error)throw Error('Cloud save failed. Check the connection and retry.');
+  if(row.data?.revision!==c.revision+1)throw Error('Workspace changed. Refresh to load the latest version.');
   revision=row.data.revision;
  }
  state=next;$('dialog').close();render();flash(message);
 }
 async function guarded(task){
  if(busy)return;
+ const ticket=epoch;
  busy=true;const d=$('dialog');const locked=d.open?d:$('main');
  locked.setAttribute('aria-busy','true');
  try{await task()}catch(err){
+   if(ticket!==epoch)return;
    const message=err.message || 'Unable to save your changes.';
    if(d.open){
     d.querySelector('[role="alert"]')?.remove();const warn=document.createElement('p');warn.className='danger';warn.role='alert';warn.textContent=message;
     d.querySelector('.body').append(warn);warn.scrollIntoView({block:'nearest'});
    }else flash(message);
- }finally{busy=false;locked.removeAttribute('aria-busy')}
+ }finally{if(ticket===epoch){busy=false;locked.removeAttribute('aria-busy')}}
 }
-async function addVersion(next,file,name){
+async function addVersion(next,file,name,c=workspaceContext()){
+ requireCurrent(c);
  if(!name||next.resumes.some(r=>normalize(r.name)===normalize(name)))throw Error('Enter a unique version label.');
  const r={id:uid(),name,created:indiaDay()};
- if(session && file?.size){
+ if(c.owner && file?.size){
   if(file.size>5242880 || file.type!=='application/pdf' || await file.slice(0,5).text()!=='%PDF-')throw Error('Select a valid PDF under 5 MB.');
-  r.path=session.id+'/'+r.id+'.pdf';
-  const up=await db.storage.from('tracker-resumes').upload(r.path,file,{upsert:false});
+  requireCurrent(c);
+  r.path=c.owner+'/'+r.id+'.pdf';
+  const up=await c.client.storage.from('tracker-resumes').upload(r.path,file,{upsert:false});
+  requireCurrent(c);
   if(up.error)throw Error('PDF upload failed.');
  }
  next.resumes.unshift(r);
- await save(next,'Resume version added');
+ await save(next,'Resume version added',c);
 }
 
 async function action(a,id){
+ if(['logout','login','authRetry','demo','exitDemo','exitDemoOK'].includes(a))return authAction(a);
+ if(!['private','demo'].includes(phase))return;
  if (extensions.actions[a]) return extensions.actions[a](id);
  const j=state.jobs.find(j=>j.id===id),m=state.queue.find(q=>q.id===id);
  if(a==='close')return $('dialog').close();
@@ -284,12 +271,6 @@ async function action(a,id){
   query='';filter='All statuses';page='Applications';view='Table';
   return save(a==='blankOK'?empty():sample(indiaDay()),'Workspace ready');
  }
- if(a==='login'&&db&&!session){
-  const result=await db.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
-  if(result.error)throw Error('Google sign-in is unavailable.');
-  return;
- }
- if(a==='logout'&&session){const result=await db.auth.signOut();if(result.error)throw Error('Sign-out failed. Try again.');location.reload();return;}
  if(a==='detail'&&j)return detail(j);
  if(a==='edit'&&j)return jobForm(j);
  if(a==='add')return jobForm();
@@ -300,10 +281,12 @@ async function action(a,id){
  }
  if(a==='resume')return resumeForm();
  if(a==='pdf'&&session){
+   const c=workspaceContext();
    const r=state.resumes.find(r=>r.id===id);
-   if(!r?.path?.startsWith(session.id+'/'))throw Error('File unavailable.');
-   const result=await db.storage.from('tracker-resumes').createSignedUrl(r.path,60);
-   if(result.error)throw Error('Unable to open the PDF.');
+   if(!r?.path?.startsWith(c.owner+'/'))throw Error('File unavailable.');
+   const result=await c.client.storage.from('tracker-resumes').createSignedUrl(r.path,60);
+   requireCurrent(c);
+   if(result.error||!result.data?.signedUrl?.startsWith('https://'))throw Error('Unable to open the PDF.');
    modal(r.name,'<p>This private link expires in 60 seconds.</p><a class="btn" href="'+e(result.data.signedUrl)+'" target="_blank" rel="noopener noreferrer">View PDF</a>');return;
  }
  if(a==='simulate')return messageForm(null);
@@ -336,6 +319,7 @@ function applyForm(next,fields,id,mailId,now){
  return next;
 }
 async function handleForm(f){
+ if(!['private','demo'].includes(phase))return;
  const raw=new FormData(f),v=Object.fromEntries([...raw.entries()].map(([k,v])=>[k,typeof v==='string'?v.trim():v]));
  const next=structuredClone(state),id=f.dataset.id;
  if(extensions.forms[f.id])return extensions.forms[f.id](next,v,id);
@@ -371,10 +355,11 @@ document.addEventListener('change',ev=>{
 $('dialog').addEventListener('cancel',ev=>{if(busy)ev.preventDefault()});
 dark=window.matchMedia('(prefers-color-scheme: dark)').matches;
 document.documentElement.classList.toggle('dark',dark);
-async function start(){
- try{await connect();render()}catch{
-  $('main').innerHTML=blank('Cloud workspace unavailable','Check your configuration and refresh. Your cloud data has not been replaced.');
- }
+if(window.addEventListener){
+ window.addEventListener('pagehide',ev=>{
+  if(ev.persisted&&phase==='private')landing('','checking');
+ });
+ window.addEventListener('pageshow',ev=>{if(ev.persisted)location.reload()});
 }
 start();
 </script>

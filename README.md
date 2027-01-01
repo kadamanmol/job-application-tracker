@@ -6,6 +6,10 @@ Job Application Tracker is a web app prototype for engineering students and earl
 
 > **Project status — interactive prototype.** [Applylog](index.html) is the working name. The sample workspace runs without a build step. Live Gmail sync, a production deployment and security review are pending. All employer activity in the demo is fictional.
 
+### Account access
+
+The [authentication story](docs/authentication.md) adds a Google sign-in screen, session restoration and a separate demo. The browser uses Supabase Auth with PKCE. A hosted test requires configuration. [Database isolation checks](supabase/tests/workspace_isolation.sql) and a live Google callback still need staging verification.
+
 ### Design review
 
 [Delivery groups and merge order](docs/delivery-groups.md) describe the six independent UI branches, shared foundation, review candidate and remaining integration work. The combined candidate is `ui/review`. Review the combined candidate once before promotion to `develop`.
@@ -19,7 +23,7 @@ Job Application Tracker is a web app prototype for engineering students and earl
 
 Serve [index.html](index.html) together with the [ui directory](ui/) and its relative paths from a private HTTPS origin. GitHub's file viewer displays source. Opening the repository does not deploy the app.
 
-1. Explore **Applications** in Table, Board and Calendar views. Open a role, change the stage and add a deadline.
+1. Choose **Explore sample workspace** and explore **Applications** in Table, Board and Calendar views. Open a role, change the stage and add a deadline.
 2. In **Needs review**, choose one of the two sample roles for a message. Confirm the update and check **Analytics**.
 3. Choose **Test message** and use the fictional employer `Spotify`, role `Machine Learning Intern` and body `Interview invitation`. An exact match advances the existing record. Omit the role to send the message to review instead.
 4. Use **Resumes** to add a version label, then select it when creating or editing an application.
@@ -46,6 +50,7 @@ The first build uses plain HTML, CSS and JavaScript. It includes an optional Sup
 15. [Contributing](#contributing)
 16. [License](#license)
 17. [Delivery groups and acceptance checks](docs/delivery-groups.md)
+18. [Authentication and staging tests](docs/authentication.md)
 
 ## The problem
 
@@ -223,14 +228,14 @@ Commit the application update and its history entry in one transaction. Use an i
 
 ## Getting started
 
-**Temporary mode** needs only the single HTML file. It starts with synthetic data and holds changes in memory. No package installation, external assets or account is required.
+**Temporary mode** needs the HTML file and the ui directory. Choose **Explore sample workspace** to load synthetic data. Changes stay in memory. No package installation, external assets or account is required.
 
 **Optional hosted prototype** uses [the initial migration](supabase/migrations/001_workspace.sql). The prototype stores one versioned JSON document per student and uses revision checks to prevent stale updates. The normalized tables listed above are a later migration target.
 
 1. Use a dedicated test project and review the migration before applying it. It provisions a private bucket and per-owner row policies.
 2. Configure the Google provider in Supabase Auth with the exact callback and allow your private HTTPS origin as a redirect. Only basic authentication is needed.
-3. For a private test deployment, supply the project URL and publishable client key in the `config` object inside the deployed copy of `index.html`. Keep service-role keys, provider secrets and credentials out of the client and repository. The configured client loads Supabase JS from esm.sh.
-4. Sign in from **Workspace setup**. The cloud workspace starts empty. Temporary samples are never copied during sign-in. Signed-in students can attach a PDF of up to 5 MiB to a new version. PDF access uses short-lived signed links.
+3. For a private test deployment, supply the project URL and publishable client key in the `authConfig` object inside the deployed copy of [ui/config.js](ui/config.js). Keep service-role keys, provider secrets and credentials out of the client and repository. The configured client loads Supabase JS from esm.sh.
+4. Select **Continue with Google** on the opening screen. Sign out from **Workspace setup**. The cloud workspace starts empty. Temporary samples are never copied during sign-in. Signed-in students can attach a PDF of up to 5 MiB to a new version. PDF access uses short-lived signed links.
 5. Test isolation across two synthetic accounts before using real data. Live OAuth, PDF access and database policies require independent integration testing. An interrupted upload can leave an unlinked PDF. Review storage before production use.
 
 The following sections outline configuration for the later Gmail-enabled version.

@@ -41,7 +41,7 @@ These are separate work packages with explicit handoffs. A design branch covers 
 
 ### Wave A · Can proceed alongside the web design
 
-- [ ] **A1 · Accounts and storage.** Provision private HTTPS staging and Supabase, review ownership policies, PDF validation, immutable paths, deletion, sign-out and concurrent writes. Prove two test accounts cannot read each other's data. Own the authentication boundary and migrations.
+- [ ] **A1 · Accounts and storage.** [Sign-in and session handling](authentication.md) are implemented in the web client. Provision private HTTPS staging and Supabase, review ownership policies, PDF validation, immutable paths, deletion, sign-out and concurrent writes. Prove two test accounts cannot read each other's data. Own the authentication boundary and migrations.
 - [ ] **A2 · Gmail transport.** One optional account. Start Google consent review early. Capture the connection time, keep tokens server-side, fetch only new messages, retry failures, recover expired cursors with the same cutoff, deduplicate by owner and message ID and stop on revocation. Use synthetic messages until consent. Deliver normalized events to A3.
 - [ ] **A3 · Event processing.** Test with fixtures while A2 proceeds. Filter irrelevant mail, extract company, role, job ID, stage, dates and confidence. Accept exact matches, route conflicts to review, support creation for new receipts, log corrections and protect against replays. Record manual phone and WhatsApp events. Deliver events to groups 01–05.
 - [ ] **A4 · Resume ingestion.** Read consented PDFs in private storage, extract candidate fields and skills, let students verify them before applying profile changes. Preserve the original PDF and description. Test bad files and replacement attempts.
