@@ -29,7 +29,7 @@ function render(){
  const target=action==='page'?'Applications':'';
  const heading='<header class="head"><div><h1>'+e(title)+'</h1>'+(description?'<p>'+e(description)+'</p>':'')+'</div><div class="flex">'+
  (title==='Applications'&&extensions.goal?extensions.goal():'')+(action?btn(action,icon(action==='page'?'apps':action==='profileEdit'?'edit':'plus')+e(label),'primary',target):'')+'</div></header>';
- $('main').innerHTML=top+heading+'<div id="deadlineAlert" role="status"></div><div id="content"></div>';
+ $('main').innerHTML=top+trialPanel()+heading+'<div id="deadlineAlert" role="status"></div><div id="content"></div>';
  leaveScreen=draw();
  refreshReminders(true);
 }

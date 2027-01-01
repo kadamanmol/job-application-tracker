@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="ui/profile.css">
 <link rel="stylesheet" href="ui/signin.css">
 <link rel="stylesheet" href="ui/deadlines.css">
+<link rel="stylesheet" href="ui/trial.css">
 </head>
 <body class="auth-screen">
 <nav id="nav" aria-label="Workspace"></nav>
@@ -35,6 +36,7 @@
 <script src="ui/events.js"></script>
 <script src="ui/gmail.js"></script>
 <script src="ui/deadlines.js"></script>
+<script src="ui/trial.js"></script>
 <script>
 "use strict";
 const stages = ['Draft','Applied','Shortlisted','Assessment','Interview','Offer','Rejected','Withdrawn'];
@@ -227,6 +229,7 @@ async function addVersion(next,file,name,c=workspaceContext()){
 }
 
 async function action(a,id){
+ if(a==='guided'&&phase==='signedOut')return startTrial();
  if(['logout','login','authRetry','demo','exitDemo','exitDemoOK'].includes(a))return authAction(a);
  if(!['private','demo'].includes(phase))return;
  if (extensions.actions[a]) return extensions.actions[a](id);
@@ -316,7 +319,7 @@ async function handleForm(f){
  if(f.id==='review'){
   const mail=next.queue.find(m=>m.id===id);
   if(!mail)throw Error('This message has already been handled.');
-  const msg=processMessage(next,{...mail,event:v.event,due:v.due,dueTime:v.dueTime},stamp(),v.match);
+  const msg=processMessage(next,{...mail,event:v.event,due:v.due,dueTime:v.dueTime,timeConfirmed:true},stamp(),v.match);
   return save(next,msg);
  }
 }

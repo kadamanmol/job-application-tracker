@@ -6,10 +6,10 @@ function drawSignIn({available,loading,message,locked=false}){
   '<div class="signin-actions">'+(locked?btn('logout','Retry sign-out','primary'):
   (available?btn('login','Continue with Google','primary'):'')+
   (message?btn('authRetry','Try again'):'')+
-  btn('demo','Explore sample workspace',available?'':'primary'))+'</div>';
+  btn('guided','Start guided trial',available?'':'primary')+btn('demo','Explore sample workspace'))+'</div>';
  const guidance=locked?'Your workspace is hidden on this device.':
   available?'Sign in to save your applications and resume versions. Google sign-in does not connect Gmail.':
-  'Cloud sign-in is unavailable. You can explore Applylog with fictional applications and resumes.';
+  'Try six fictional recruitment emails or explore the sample workspace. No sign-in is needed.';
  $('main').innerHTML='<section class="signin" aria-labelledby="signin-title">'+
   '<div class="signin-brand"><div class="signin-mark">'+mark+'<strong>Applylog</strong></div>'+
   '<p>Track applications, responses and deadlines in one place.</p></div>'+

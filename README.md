@@ -6,6 +6,12 @@ Job Application Tracker is a web app prototype for engineering students and earl
 
 > **Project status — interactive prototype.** [Applylog](index.html) is the working name. The sample workspace runs without a build step. Live Gmail sync, a production deployment and security review are pending. All employer activity in the demo is fictional.
 
+### Wave B · Personal trial
+
+[Trial guide and release checks](docs/wave-b.md) · [Browser test page source](tests/browser.html)
+
+Choose **Start guided trial** on the signed-out screen. Follow two applications through six simulated emails, review ambiguous matches and compare their outcomes. The guided route uses temporary synthetic data and requires no Google account.
+
 ### Wave A review
 
 [Open the integrated trial guide](docs/wave-a.md) for protected resume storage, optional Gmail sync, recruitment updates, reviewed profile import and IST reminders. This branch uses synthetic examples until a private deployment is configured. Gmail is read-only and requires separate consent. Automatic checking runs only in an opted-in visible tab.
@@ -56,6 +62,7 @@ The first build uses plain HTML, CSS and JavaScript. It includes an optional Sup
 17. [Delivery groups and acceptance checks](docs/delivery-groups.md)
 18. [Authentication and staging tests](docs/authentication.md)
 19. [Wave A integration and personal trial](docs/wave-a.md)
+20. [Wave B personal trial and staging checks](docs/wave-b.md)
 
 ## The problem
 

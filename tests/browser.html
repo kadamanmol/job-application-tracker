@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Applylog · Staging checks</title>
+<style>
+body{font:16px/1.55 system-ui;color:#291c35;margin:24px auto;max-width:1280px;padding:0 18px;background:#fcf8f6}
+iframe{display:block;border:1px solid #d4c8db;min-height:850px;background:white}
+section{overflow:auto}
+button{background:#382344;color:white;border:none;padding:10px 20px;font:inherit;border-radius:10px}
+button:disabled{opacity:.5}
+</style></head>
+<body>
+<h1>Applylog browser checks</h1>
+<p>Run the fictional journey at desktop and mobile widths. This page uses the isolated trial route. No credentials or uploaded PDFs are needed.</p>
+<button id="run">Run browser checks</button>
+<p role="status" id="status">Ready</p>
+<ol id="results"></ol>
+<section><iframe hidden title="Guided trial" id="trial"></iframe></section>
+<script src="browser.js"></script>
+</body></html>

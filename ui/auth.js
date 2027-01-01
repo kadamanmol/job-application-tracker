@@ -103,6 +103,10 @@ async function restore(client,code,ticket){
  if(result==='failed')flash('Gmail connection could not be completed. Check the account and try again.');
 }
 async function start(){
+ // The trial URL never restores a login or initializes a cloud client.
+ if(location.search==='?trial=1'&&!location.hash){
+  phase='signedOut';startTrial();return;
+ }
  landing('','checking');
  const ticket=epoch;
  try{

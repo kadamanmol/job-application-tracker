@@ -41,7 +41,7 @@ function processMessage(state,mail,at,choice){
  const patch=event==='Receipt'?{confirmed:true,...(job.stage==='Draft'?{stage:'Applied'}:{})}:{stage:event};
  if(['Interview','Assessment'].includes(event)&&mail.due){
   patch.due=mail.due;
-  const edited=queued&&queued.due!==mail.due&&queued.dueTime===mail.dueTime;
+  const edited=queued&&queued.due!==mail.due&&queued.dueTime===mail.dueTime&&!mail.timeConfirmed;
   patch.dueTime=edited?'':mail.dueTime||(job.due===mail.due?job.dueTime:'')||'';
  }
  if(patch.stage&&!openJob(patch))patch.dueTime='';
@@ -114,11 +114,12 @@ function ingestRecruitment(state,raw,at){
  if(event==='Unclear'&&!/\b(?:application|candidate|interview|assessment|offer letter|shortlist\w*|recruitment|hiring|coding test|job id|applying)\b/i.test(content))return 'Ignored';
  if(/\b(?:job alerts?|jobs? recommended for you|new jobs? matching|jobs? you may like)\b/i.test(subject))return 'Ignored';
  const facts=recruitmentFacts(state.jobs,content);
- const deadline=['Assessment','Interview'].includes(event)?recruitmentDeadline(content):{};
+ const deadline=['Assessment','Interview'].includes(event)||/reschedul/i.test(subject)?recruitmentDeadline(content):{};
  const valid=Number.isFinite(Date.parse(raw.receivedAt));
  const review=facts.review||deadline.review||!valid||reply.length>8000||raw.truncated===true||
    (deadline.due&&deadline.due<indiaDay(Date.parse(raw.receivedAt)));
- const mail={id,event,...facts,...deadline,review:!!review,receivedAt:valid?raw.receivedAt:'',
+ const suggestion=event==='Unclear'&&/reschedul/i.test(subject)?(/assessment/i.test(subject)?'Assessment':/interview/i.test(subject)?'Interview':event):event;
+ const mail={id,event:suggestion,...facts,...deadline,review:!!review||suggestion!==event,receivedAt:valid?raw.receivedAt:'',
   text:content.trim().slice(0,1800),sender:String(raw.from||'').slice(0,240)};
  return processMessage(state,mail,at);
 }

@@ -1,0 +1,14 @@
+.trialBar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:linear-gradient(115deg,var(--active),var(--panel));border-radius:17px;padding:15px 19px;margin:0 0 20px}
+.trialBar b{display:block;font-size:17px;letter-spacing:-.02em}
+.trialBar small{font-size:13px;color:var(--ink)}
+.trialBar button{white-space:normal;min-height:42px}
+@media(max-width:600px){.trialBar .flex{width:100%}.trialBar button{flex:1}}
+@media(max-width:620px){
+ .trialBar small{font-size:12px}
+ .deskTotals>div{min-width:0;flex-wrap:wrap;gap:6px}
+ .head .flex{flex-wrap:wrap}
+ .stats .stat{min-width:0}
+ .deskSplit .role{overflow-wrap:anywhere}
+ .deskSplit .role span{min-width:0}
+ .reviewGrid .row{flex-wrap:wrap}
+}
