@@ -1,4 +1,4 @@
-// A dependency-free test harness for the single-file prototype.
+// A dependency-free test harness for the static prototype.
 // Runs the embedded source with an in-memory document, no external services.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,7 +6,9 @@ import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
-const script = html.split('<script>')[1].split('</script>')[0];
+const assets = [...html.matchAll(/<script src="(ui\/[a-z]+\.js)"><\/script>/g)];
+const modules = await Promise.all(assets.map(([,name])=>readFile(new URL('../'+name,import.meta.url),'utf8')));
+const script = [...modules, html.split('<script>')[1].split('</script>')[0]].join('\n');
 const harness = "const mock={};\nconst node=id=>mock[id]??=( {id,innerHTML:'',dataset:{},selectedIndex:0,value:'Resume',elements:{stage:{value:'Applied'},date:{},due:{},confirmed:{}},addEventListener(){},showModal(){this.open=true},close(){this.open=false},classList:{toggle(){}},setAttribute(){},removeAttribute(){}});\nconst document={getElementById:node,addEventListener(){},documentElement:node('html')};\nconst window={matchMedia(){return {matches:false}}};let seq=0;const crypto={randomUUID(){return String(++seq)}};\nfunction setTimeout(){}function clearTimeout(){}\n";
 const run = String.raw`
 function checkExamples(){
