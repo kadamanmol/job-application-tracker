@@ -1,4 +1,4 @@
--- Disposable Supabase staging only, after migrations 001 through 003.
+-- Disposable Supabase staging only, after migrations 001 through 004.
 -- Requires a privileged SQL session able to SET ROLE authenticated.
 -- A passing run ends with ROLLBACK. Roll back on a failed assertion as well.
 begin;

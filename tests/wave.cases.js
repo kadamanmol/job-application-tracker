@@ -47,4 +47,16 @@ ok('active tab can check',pollAllowed());
 const c=workspaceContext();epoch++;
 try{await importGmail(batch,c);ok('reject old account',false)}catch{ok('reject old account',true)}
 ok('polling stops after switch',!pollAllowed());
+let linked=false,ready=false;
+db.functions.invoke=async()=>({data:{connected:linked,configured:ready}});
+const gmailBox=node('gmail-state');
+pollEpoch=epoch;
+await gmailStatus(workspaceContext());
+ok('incomplete setup pauses checks and hides connect',!pollAllowed()&&gmailBox.innerHTML.includes('setup is incomplete')&&!gmailBox.innerHTML.includes('Connect Gmail'));
+linked=true;
+await gmailStatus(workspaceContext());
+ok('can disconnect while credentials are missing',gmailBox.innerHTML.includes('Disconnect')&&!gmailBox.innerHTML.includes('Sync new mail'));
+linked=false;ready=true;
+await gmailStatus(workspaceContext());
+ok('connect returns when setup is complete',gmailBox.innerHTML.includes('Connect Gmail'));
 return wave;
