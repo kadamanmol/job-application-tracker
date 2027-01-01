@@ -16,7 +16,7 @@ function render(){
  leaveScreen=null;
  Object.assign(paths,navPaths);
  const screen=screens.get(page)||screens.get('Applications');
- const attention=state.queue.length+state.jobs.filter(j=>j.due&&openJob(j)&&j.due<=shift(indiaDay(),1)).length;
+ const attention=state.queue.length+deadlineList(state.jobs).filter(x=>x.notify).length;
  const nav=[...screens.values()].map(({title,key})=>btn('page',icon(key,21)+(key==='mail'&&state.queue.length?'<span class="count">'+state.queue.length+'</span>':''),title===page?'active':'',title,title)).join('');
  $('nav').innerHTML='<div class="brand">'+mark+'</div>'+nav+'<div class="spacer"></div>'+
  btn('theme',icon(dark?'sun':'moon',21),'','','Switch to '+(dark?'light':'dark')+' mode')+
@@ -29,6 +29,7 @@ function render(){
  const target=action==='page'?'Applications':'';
  const heading='<header class="head"><div><h1>'+e(title)+'</h1>'+(description?'<p>'+e(description)+'</p>':'')+'</div><div class="flex">'+
  (title==='Applications'&&extensions.goal?extensions.goal():'')+(action?btn(action,icon(action==='page'?'apps':action==='profileEdit'?'edit':'plus')+e(label),'primary',target):'')+'</div></header>';
- $('main').innerHTML=top+heading+'<div id="content"></div>';
+ $('main').innerHTML=top+heading+'<div id="deadlineAlert" role="status"></div><div id="content"></div>';
  leaveScreen=draw();
+ refreshReminders(true);
 }

@@ -6,13 +6,17 @@ Job Application Tracker is a web app prototype for engineering students and earl
 
 > **Project status — interactive prototype.** [Applylog](index.html) is the working name. The sample workspace runs without a build step. Live Gmail sync, a production deployment and security review are pending. All employer activity in the demo is fictional.
 
+### Wave A review
+
+[Open the integrated trial guide](docs/wave-a.md) for protected resume storage, optional Gmail sync, recruitment updates, reviewed profile import and IST reminders. This branch uses synthetic examples until a private deployment is configured. Gmail is read-only and requires separate consent. Automatic checking runs only in an opted-in visible tab.
+
 ### Account access
 
 The [authentication story](docs/authentication.md) adds a Google sign-in screen, session restoration and a separate demo. The browser uses Supabase Auth with PKCE. A hosted test requires configuration. [Database isolation checks](supabase/tests/workspace_isolation.sql) and a live Google callback still need staging verification.
 
 ### Design review
 
-[Delivery groups and merge order](docs/delivery-groups.md) describe the six independent UI branches, shared foundation, review candidate and remaining integration work. The combined candidate is `ui/review`. Review the combined candidate once before promotion to `develop`.
+[Delivery groups and merge order](docs/delivery-groups.md) describe the six independent UI branches, shared foundation, review candidate and remaining integration work. The initial UI candidate is `ui/review`. The subsequent authentication and Wave A changes are integrated in `wave-a/review`.
 
 - **Applications** has a desktop folder with the snapshot, submitted resume and recent history. Narrow screens open a detail dialog. The table, board and calendar use the same records.
 - **Application map** groups submitted roles by opportunity type. Select a type or scroll between types, select a role and open the underlying record. Use the arrows for additional types and roles. Legacy records with no clear type appear as Unspecified. Pause motion or use the system reduced-motion preference.
@@ -51,6 +55,7 @@ The first build uses plain HTML, CSS and JavaScript. It includes an optional Sup
 16. [License](#license)
 17. [Delivery groups and acceptance checks](docs/delivery-groups.md)
 18. [Authentication and staging tests](docs/authentication.md)
+19. [Wave A integration and personal trial](docs/wave-a.md)
 
 ## The problem
 

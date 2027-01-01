@@ -78,3 +78,10 @@ const authCases=await readFile(new URL('./auth.cases.js',import.meta.url),'utf8'
 const authSource=harness+script.slice(0,script.lastIndexOf('\nstart();'))+'\n'+authCases;
 const authChecks=await runInNewContext('(async function(){'+authSource+'})()',{URLSearchParams},{timeout:5000});
 for(const [label,passed] of authChecks)test('auth · '+label,()=>assert.equal(passed,true));
+
+for(const group of ["storage","deadlines","events","ingest","wave"]){
+ const cases=await readFile(new URL('./'+group+'.cases.js',import.meta.url),'utf8');
+ const body=harness+script.slice(0,script.lastIndexOf('\nstart();'))+'\n'+cases;
+ const checks=await runInNewContext('(async function(){'+body+'})()',{URLSearchParams,structuredClone},{timeout:5000});
+ for(const [label,passed] of checks)test(group+' · '+label,()=>assert.equal(passed,true));
+}

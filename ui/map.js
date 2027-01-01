@@ -11,7 +11,7 @@ function mapRecords(jobs){
  for(const j of jobs.filter(submitted)){
   const key=mapType(j);
   if(!grouped.has(key))grouped.set(key,[]);
-  const date=j.due?'Due '+dayLabel(j.due,true):dayLabel(j.date,true);
+  const date=j.due?'Due '+dueLabel(j,true):dayLabel(j.date,true);
   grouped.get(key).push([e(j.company),e(j.role),j.stage,e(j.reference||j.company),date,e(resumeName(j.resume)),j.id]);
  }
  return Array.from(grouped,([name,items])=>[e(name),name==='Internship'?'M2 9l10-5 10 5-10 5z M6 12v5q6 5 12 0v-5 M22 9v8':paths.apps,items]);

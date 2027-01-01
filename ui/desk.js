@@ -14,14 +14,14 @@ function records(){
   const selected=rows.find(j=>j.id===selectedRole)||rows[0];
   const row=j=>'<tr class="'+(selected===j?'selected':'')+'" data-act="selectRole" data-id="'+e(j.id)+'"><td>'+
    btn('selectRole',titleOf(j),'role',j.id)+'</td><td>'+chip(j.stage)+(waiting(j)?'<small>No response</small>':'')+
-   '</td><td>'+(submitted(j)?dayLabel(j.date):'—')+(j.due?'<small>Due '+dayLabel(j.due)+'</small>':'')+
+   '</td><td>'+(submitted(j)?dayLabel(j.date):'—')+(j.due?'<small>Due '+dueLabel(j)+'</small>':'')+
    '</td><td><span class="file">'+icon('doc',15)+e(resumeName(j.resume))+'</span></td></tr>';
   out.innerHTML='<div class="deskSplit"><div class="panel scroll"><table class="table mobile"><thead><tr><th>Role &amp; company</th><th>Status</th><th>Applied</th><th>Resume</th></tr></thead><tbody>'+
    rows.map(row).join('')+'</tbody></table><div class="foot">'+rows.length+' of '+state.jobs.length+' records · Drafts excluded from totals</div></div>'+folder(selected)+'</div>';
  }else if(view==='Board'){
   out.innerHTML='<div class="board">'+[...stages.slice(1),'Draft'].map(s=>{
    const group=rows.filter(j=>j.stage===s);
-   return '<div class="lane"><div class="row">'+chip(s)+'<b>'+group.length+'</b></div>'+group.map(j=>btn('detail','<span class="row">'+logo(j.company)+e(j.company)+'</span>'+e(j.role)+'<small>'+ (j.due?'Due '+dayLabel(j.due):dayLabel(j.date))+'</small>','panel',j.id)).join('')+'</div>';
+   return '<div class="lane"><div class="row">'+chip(s)+'<b>'+group.length+'</b></div>'+group.map(j=>btn('detail','<span class="row">'+logo(j.company)+e(j.company)+'</span>'+e(j.role)+'<small>'+ (j.due?'Due '+dueLabel(j):dayLabel(j.date))+'</small>','panel',j.id)).join('')+'</div>';
   }).join('')+'</div><small>Open a card to change its stage.</small>';
  }else{
   const start=month+'-01',first=shift(start,-new Date(start).getUTCDay());
@@ -29,14 +29,14 @@ function records(){
   out.innerHTML='<div class="panel scroll"><div class="row pad"><h3>'+new Date(start).toLocaleDateString('en-GB',{month:'long',year:'numeric',timeZone:'UTC'})+'</h3><div class="flex">'+btn('prev',icon('left'),'ghost','','Previous month')+btn('today','Today')+btn('next',icon('right'),'ghost','','Next month')+'</div></div><div class="month">'+
    'Sun Mon Tue Wed Thu Fri Sat'.split(' ').map(s=>'<div class="dow">'+s+'</div>').join('')+
    days.map(d=>'<div class="day '+(d===indiaDay()?'now':d.startsWith(month)?'':'muted')+'">'+Number(d.slice(-2))+
-    rows.map(j=> (j.date===d?btn('detail',e(j.company+' · Applied'),'',j.id):'')+(j.due===d?btn('detail',e(j.company+' · Due'),'deadline',j.id):'')).join('')+'</div>').join('')+
+    rows.map(j=> (j.date===d?btn('detail',e(j.company+' · Applied'),'',j.id):'')+(j.due===d?btn('detail',e(j.company+' · Due'+(j.dueTime?' '+j.dueTime:'')),'deadline',j.id):'')).join('')+'</div>').join('')+
    '</div><div class="foot">Submission dates and deadlines · India time</div></div>';
  }
 }
 function detail(j){
  const link=/^https?:\/\//i.test(j.url||'')?'<a class="btn" href="'+e(j.url)+'" target="_blank" rel="noopener noreferrer">Open listing</a>':'';
  modal('Application details','<div class="row"><div class="role">'+titleOf(j)+'</div>'+chip(j.stage)+'</div><div class="fields" style="margin-top:20px">'+
- [['Type',j.kind||'Unspecified'],['Job reference',j.reference||'Unknown'],['Applied',submitted(j)?dayLabel(j.date,true):'Incomplete'],['Receipt',j.confirmed?'Acknowledged':submitted(j)?'Pending':'—'],['Source',j.source||'Unknown'],['Submitted through',j.platform||'Unknown'],['Resume',resumeName(j.resume)],['Next deadline',j.due?dayLabel(j.due,true):'None']].map(([k,v])=>'<div><small>'+k+'</small>'+e(v)+'</div>').join('')+'</div>'+
+ [['Type',j.kind||'Unspecified'],['Job reference',j.reference||'Unknown'],['Applied',submitted(j)?dayLabel(j.date,true):'Incomplete'],['Receipt',j.confirmed?'Acknowledged':submitted(j)?'Pending':'—'],['Source',j.source||'Unknown'],['Submitted through',j.platform||'Unknown'],['Resume',resumeName(j.resume)],['Next deadline',j.due?dueLabel(j,true):'None']].map(([k,v])=>'<div><small>'+k+'</small>'+e(v)+'</div>').join('')+'</div>'+
  (waiting(j)?'<p>No response in seven days. This application is still open.</p>':'')+
  '<details open><summary>Job description</summary><p>'+e(j.jd||'No description saved.')+'</p></details>'+
  (j.answers?'<details><summary>Application answers</summary><p>'+e(j.answers)+'</p></details>':'')+
@@ -53,11 +53,12 @@ function jobForm(j={},mail=null){
  '<label>Status<select name="stage" id="stage">'+opts(stages,j.stage|| (positive.includes(mail?.event)||mail?.event==='Rejected'?mail.event:'Applied'))+'</select></label>'+
  input('Submission date · IST','date',newItem&&!mail?indiaDay():j.date,'date','max="'+indiaDay()+'"')+
  '<label>Opportunity type<select name="kind">'+opts(['','Internship','Full-time','Graduate trainee','Apprenticeship','Internship + PPO','Freelance','Hiring challenge','Other'],j.kind||'')+'</select></label>'+
- input('Job reference','reference',j.reference,'text','maxlength="100"')+
+ input('Job reference','reference',j.reference||mail?.reference,'text','maxlength="100"')+
  input('Discovered on','source',j.source,'text','placeholder="LinkedIn, Naukri…" maxlength="70"')+
  input('Submitted through','platform',j.platform,'text','placeholder="Company portal…" maxlength="90"')+
  '<label>Resume version<select name="resume">'+opt('','Unknown',j.resume)+state.resumes.map(r=>opt(r.id,r.name,j.resume)).join('')+'</select></label>'+
  input('Next deadline · IST','due',j.due||mail?.due,'date')+
+ input('Time · IST (optional)','dueTime',j.dueTime||mail?.dueTime,'time')+
  '<label class="wide">Job link<input type="url" name="url" maxlength="1000" placeholder="https://" value="'+e(j.url)+'"></label>'+
  area('Original job description','jd',j.jd,'maxlength="30000" placeholder="Paste the listing to keep a snapshot."')+
  area('Application questions and answers','answers',j.answers,'maxlength="12000"')+
@@ -70,6 +71,7 @@ function jobForm(j={},mail=null){
   f.date.disabled=f.stage.value==='Draft';
   f.confirmed.disabled=f.date.disabled;
   f.due.disabled=!openJob({stage:f.stage.value});
+  if(f.dueTime)f.dueTime.disabled=f.due.disabled;
  };
  $('stage').onchange=sync;sync();
 }

@@ -93,7 +93,14 @@ async function restore(client,code,ticket){
  if(latest.error||latest.data?.session?.user?.id!==id)throw Error('Account changed.');
  session={id,email:user.email||''};
  state=row.data;revision=row.revision;mode=session.email||'My applications';
- phase='private';showWorkspace();
+ phase='private';
+ const result=window.location?.href?new URL(window.location.href).searchParams.get('gmail'):null;
+ if(['connected','failed'].includes(result)){
+  history.replaceState(null,'',location.pathname);
+  page='Needs review';
+ }
+ showWorkspace();
+ if(result==='failed')flash('Gmail connection could not be completed. Check the account and try again.');
 }
 async function start(){
  landing('','checking');
@@ -143,7 +150,7 @@ async function signOut(){
 function workspace(){
  const summary=session?'Signed in as '+e(session.email||'a student')+'. Changes are saved in your private workspace.':
   'This temporary workspace resets on refresh. Use fictional information only.';
- modal('Workspace setup','<div class="stack"><p>'+summary+'</p><small>Gmail is disconnected.</small>'+
+ modal('Workspace setup','<div class="stack"><p>'+summary+'</p><small>Manage Gmail separately in Needs review.</small>'+
  btn('manageVersions','Manage resume storage')+(session?btn('logout','Sign out of this browser'):btn('blank','Start empty')+btn('samples','Load sample records')+
  btn('exitDemo','Leave sample workspace','primary'))+'</div>');
 }
