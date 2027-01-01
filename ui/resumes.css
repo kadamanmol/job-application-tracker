@@ -1,1 +1,8 @@
-/* resumes page styles */
+.versions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start;gap:20px;margin-bottom:20px}
+.version{overflow:hidden;overflow-wrap:anywhere}
+.cover{background:linear-gradient(132deg,#453053,#291e35);padding:22px;color:#fff4ff;min-height:166px;display:grid;gap:14px;font-size:12px;grid-template-columns:minmax(0,1fr)}
+.version:nth-child(3n + 2) .cover{background:linear-gradient(132deg,#37595a,#233438)}
+.version:nth-child(3n) .cover{background:linear-gradient(132deg,#65528a,#37294a)}
+.version summary{padding-top:14px;border-top:1px solid var(--line)}
+.version .role{padding:13px 0;width:100%;font-size:13px}
+.version .chip{margin-left:auto;font-size:11px}
