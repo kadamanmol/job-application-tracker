@@ -1,1 +1,102 @@
-/* map page styles */
+
+#ap-ripple{container-type:inline-size;color-scheme:dark;font:13px/1.4 Inter,system-ui,sans-serif;--text:#f5f2fc;--secondary:#b5adbf;--edge:#ffffff17;--lav:#d2b3fa;--gold:#f1d29f;--back:#040407;--plate:#100e16}
+#ap-ripple *{box-sizing:border-box}
+#ap-ripple .shell{isolation:isolate;position:relative;background:var(--back);color:var(--text);border-radius:18px;overflow:hidden;border:1px solid #302838}
+#ap-ripple [hidden]{display:none!important}
+#ap-ripple button{font:inherit;border:0;color:inherit;background:transparent;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:background .2s,border-color .2s}
+#ap-ripple button:focus-visible{outline:2px solid var(--lav);outline-offset:-2px}
+#ap-ripple .topbar{display:flex;align-items:center;padding:15px 20px;gap:14px;position:relative;z-index:5;border-bottom:1px solid var(--edge);background:linear-gradient(115deg,#110d17,#07070c 48%,#110c16)}
+#ap-ripple .brand{display:flex;align-items:center;gap:9px;letter-spacing:-.7px;font-size:19px;font-weight:640}
+#ap-ripple .caption{border-left:1px solid #ffffff35;color:#d3ccd8;padding-left:14px;font-size:13px}
+#ap-ripple .switch{margin-left:auto;background:#09090e;padding:3px;border:1px solid #352e41;display:inline-flex;border-radius:24px;gap:2px}
+#ap-ripple .switch button{color:var(--secondary);font-size:12px;font-weight:510;border-radius:22px;padding:7px 14px}
+#ap-ripple .switch button[aria-pressed="true"]{background:linear-gradient(118deg,#ddcdf5,#c6a9ed);box-shadow:inset 0 1px #fff5;color:#1c1229}
+#ap-ripple .pause{width:35px;height:35px;border:1px solid #373042;border-radius:11px;background:#15101c;color:#e1d5ef}
+#ap-ripple .pause:hover,#ap-ripple .action:hover{background:#251b30}
+#ap-ripple .frame{height:clamp(405px,56cqw,545px);position:relative;display:grid;grid-template-columns:37% 21% 10% 32%;align-items:center;background:radial-gradient(ellipse at 49% 50%,#100c23 0%,#06050d 47%,#030305 81%)}
+#ap-ripple .frame.map{height:auto;min-height:clamp(510px,56cqw,545px);padding-block:12px;background:radial-gradient(ellipse at 15% 50%,#100c22 0%,#06060b 42%,#030305 75%)}
+#ap-ripple .cosmos{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#ap-ripple .web{position:absolute;inset:0;width:100%;height:100%;z-index:0;overflow:visible;pointer-events:none}
+#ap-ripple .rootCount{position:absolute;left:0;width:33.4%;text-align:center;display:grid;justify-items:center;gap:3px;color:var(--secondary);font-size:13px;z-index:3}
+#ap-ripple .rootCount strong{font-size:clamp(15px,2cqw,21px);font-weight:530;color:var(--text);letter-spacing:-.035em}
+#ap-ripple .types{display:grid;gap:15px;z-index:3;grid-column:2}
+#ap-ripple .types button{background:linear-gradient(105deg,#1d1823,#0e0c13);border:1px solid #3b3344;border-radius:11px;min-height:49px;justify-content:flex-start;gap:9px;text-align:left;padding:10px 13px;font-size:13px;line-height:1.25;box-shadow:inset 0 1px #ffffff06}
+#ap-ripple .types svg{width:18px;flex:none}
+#ap-ripple .types .num{margin-left:auto;font-variant-numeric:tabular-nums}
+#ap-ripple .types button[aria-pressed=true]{color:#f5e8d0;background:linear-gradient(120deg,#2a2122,#141018);border-color:#e0bd88;box-shadow:0 0 22px #ffcf8e0f,inset 0 1px #ffdf9c11}
+#ap-ripple .types button[aria-pressed=true] svg{color:var(--gold)}
+#ap-ripple .roles{display:flex;flex-direction:column;grid-column:4;position:relative;z-index:3;margin-right:14px;gap:3px}
+#ap-ripple .roles button{position:relative;width:100%;border:1px solid transparent;min-height:45px;line-height:1.32;justify-content:space-between;text-align:left;padding:5px 9px 5px 13px;border-radius:8px;color:var(--secondary);font-size:11.5px}
+#ap-ripple .roles button b{display:block;font-weight:560;font-size:13px;color:var(--text);letter-spacing:-.015em}
+#ap-ripple .roles button:before{content:"";position:absolute;width:5px;height:5px;border-radius:50%;left:-3px;top:calc(50% - 2.5px);background:#b8a9d0}
+#ap-ripple .roles button[aria-pressed=true]{background:linear-gradient(110deg,#271d2d,#110f16);border-color:#9d819f}
+#ap-ripple .roles button[aria-pressed=true]:before{background:#fff2cb;box-shadow:0 0 12px 3px #ffc07175;width:7px;height:7px;top:calc(50% - 3.5px);left:-4px}
+#ap-ripple .roles button:hover,#ap-ripple .types button:hover{background:#241d2c}
+#ap-ripple .state{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#e1dce7}
+#ap-ripple .state:before{content:"";width:6px;height:6px;display:block;border-radius:50%;background:var(--tone)}
+#ap-ripple .bottom{display:flex;justify-content:center;align-items:center;min-height:58px;color:var(--secondary);font-size:12px;gap:16px;padding:11px 14px;border-top:1px solid var(--edge);background:linear-gradient(105deg,#0c0a11,#0a090f)}
+#ap-ripple .bottom .readout{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:11px 17px}
+#ap-ripple .bottom .readout strong{font-weight:530;color:#e8dcf7}
+#ap-ripple .bottom .readout span{display:flex;gap:6px;align-items:center}
+#ap-ripple .bottom .ticker{display:flex;align-items:center;gap:7px}
+#ap-ripple .bottom .action{font-size:12px;color:var(--lav);padding:6px 11px;border:1px solid #463653;background:#191320;border-radius:16px;white-space:nowrap}
+#ap-ripple .bottom .star{width:6px;height:6px;display:block;border-radius:50%;background:#a792fe;box-shadow:0 0 12px #ae86ff99}
+#ap-ripple .bottom .motionstate{display:flex;gap:8px;align-items:center}
+#ap-ripple .bottom .separator{height:12px;width:1px;background:#36303e}
+@container (max-width:900px){
+#ap-ripple .types button{gap:7px;font-size:12px;padding:9px}
+#ap-ripple .roles {margin-right:9px}
+#ap-ripple .roles button{padding:5px 6px 5px 10px;min-height:42px;font-size:11px}
+#ap-ripple .roles button b{font-size:12px}
+#ap-ripple .state{font-size:10.5px;gap:4px}
+#ap-ripple .frame.map{height:auto;min-height:492px;padding-block:12px}
+}
+@container (max-width:760px){
+#ap-ripple .caption{display:none}
+#ap-ripple .frame.map{grid-template-columns:36% 22% 7% 35%}
+#ap-ripple .types button{gap:6px;padding:9px 7px;font-size:11.5px}
+#ap-ripple .types button span:first-of-type{min-width:0;overflow-wrap:anywhere}
+#ap-ripple .roles button span:first-child{min-width:0;overflow-wrap:anywhere}
+#ap-ripple .types svg{width:15px}
+#ap-ripple .rootCount{font-size:12px}
+}
+@container (max-width:635px){
+#ap-ripple .topbar{gap:8px;padding:12px 11px}
+#ap-ripple .brand{font-size:16px;gap:5px}
+#ap-ripple .brand svg{width:21px}
+#ap-ripple .switch button{font-size:11.5px;padding:7px 10px}
+#ap-ripple .frame{height:clamp(310px,93cqw,440px)}
+#ap-ripple .frame.map{height:auto;min-height:0;grid-template-columns:38% 8% 54%;padding:0 10px 12px;background:radial-gradient(ellipse 65% 27% at 50% 16%,#16112a,#050408)}
+#ap-ripple .frame.map .cosmos{height:200px}
+#ap-ripple .frame.map:before{content:"";grid-area:1/1/2/-1;height:224px}
+#ap-ripple .rootCount{width:100%;gap:5px;display:flex;align-items:center;justify-content:center;top:184px!important}
+#ap-ripple .types{grid-area:2/1;align-self:start;gap:9px}
+#ap-ripple .types button{min-height:47px;padding:8px 7px}
+#ap-ripple .roles{grid-area:2/3;margin:0;gap:2px}
+#ap-ripple .roles button{min-height:47px;padding:6px 5px 6px 10px}
+#ap-ripple .state{font-size:10px}
+#ap-ripple .bottom{gap:8px;flex-wrap:wrap;font-size:11px}
+#ap-ripple .bottom .separator{display:none}
+}
+@container (max-width:425px){
+#ap-ripple .types svg,#ap-ripple .roles .state{display:none}
+#ap-ripple .types button{font-size:11px;gap:3px;padding-inline:4px}
+#ap-ripple .brand{font-size:14px}
+#ap-ripple .pause{width:30px;height:32px}
+#ap-ripple .switch button{padding:7px 8px}
+}
+@media (prefers-reduced-motion:reduce){#ap-ripple button{transition:none}}
+
+#ap-ripple .pages{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:6px 15px;color:#d6c8e6;font-size:12px}
+#ap-ripple .pages:empty{display:none}
+#ap-ripple .pages span{display:flex;gap:9px;align-items:center}
+#ap-ripple .pages button{width:34px;height:34px;border:1px solid #4c405a;border-radius:10px}
+#ap-ripple .pages button:disabled{cursor:default;opacity:.35}
+#ap-ripple .roles button,#ap-ripple .types button{white-space:normal;overflow-wrap:anywhere}
+#ap-ripple .frame.map{height:auto;min-height:clamp(450px,53cqw,630px);padding-block:18px}
+#ap-ripple .readout{overflow-wrap:anywhere;min-width:0}
+#ap-ripple .types button span:first-of-type{overflow-wrap:anywhere}
+#ap-ripple .types button{color:#d8d1e3}
+#ap-ripple .roles button .state{white-space:nowrap}
+@container (max-width:760px){#ap-ripple .roles button .state{display:none}}
+@container (max-width:635px){#ap-ripple .frame.map{min-height:0;padding-block:0 12px}}
