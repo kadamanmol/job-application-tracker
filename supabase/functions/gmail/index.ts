@@ -6,8 +6,20 @@ function env(name:string){
  if(!value)throw Error('Missing configuration');
  return value;
 }
-const site=new URL(env('APP_URL'));
-if(site.protocol!=='https:'||site.hash||site.search)throw Error('Invalid APP_URL');
+function appSite(){
+ try{
+  const url=new URL(env('APP_URL'));
+  if(url.protocol!=='https:'||url.username||url.password||/[?#]/.test(url.href))return null;
+  return url;
+ }catch{return null}
+}
+function credentialsReady(){
+ try{
+  return !!env('GMAIL_CLIENT_ID').trim() && !!env('GMAIL_CLIENT_SECRET').trim()
+   && unb64(env('GMAIL_TOKEN_KEY')).length===32;
+ }catch{return false}
+}
+const site=appSite();
 const base=env('SUPABASE_URL');
 const callback=base+'/functions/v1/gmail';
 const scope='https://www.googleapis.com/auth/gmail.readonly';
@@ -16,12 +28,12 @@ const admin=createClient(base,env('SUPABASE_SERVICE_ROLE_KEY'),{
 });
 const requests=()=>admin.from('gmail_oauth_requests');
 const connections=()=>admin.from('gmail_connections');
-const headers={
- 'Access-Control-Allow-Origin':site.origin,
+const headers:Record<string,string>={
  'Access-Control-Allow-Headers':'authorization, apikey, x-client-info, content-type',
  'Access-Control-Allow-Methods':'POST, OPTIONS',
  'Cache-Control':'no-store','Referrer-Policy':'no-referrer'
 };
+if(site)headers['Access-Control-Allow-Origin']=site.origin;
 const json=(data:unknown,status=200)=>Response.json(data,{status,headers});
 const utf8=new TextEncoder();
 const b64=(bytes:Uint8Array)=>btoa(String.fromCharCode(...bytes));
@@ -30,6 +42,8 @@ const url64=(bytes:Uint8Array)=>b64(bytes).replaceAll('+','-').replaceAll('/','_
 const random=()=>url64(crypto.getRandomValues(new Uint8Array(32)));
 const digest=async(s:string)=>url64(new Uint8Array(await crypto.subtle.digest('SHA-256',utf8.encode(s))));
 const key=()=>crypto.subtle.importKey('raw',unb64(env('GMAIL_TOKEN_KEY')),'AES-GCM',false,['encrypt','decrypt']);
+const configured=credentialsReady();
+const unavailable=()=>json({error:'Gmail is not configured'},503);
 async function seal(owner:string,value:string){
  const iv=crypto.getRandomValues(new Uint8Array(12));
  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:utf8.encode(owner)},await key(),utf8.encode(value));
@@ -113,8 +127,9 @@ async function handle(req:Request){
  if(body.owner!==owner)return json({error:'Account changed'},403);
  const {data:row,error}=await connections().select('*').eq('owner',owner).maybeSingle();
  if(error)throw Error('Storage unavailable');
- if(body.action==='status')return json({connected:!!row,lastSync:row?.last_sync});
+ if(body.action==='status')return json({connected:!!row,lastSync:row?.last_sync,configured});
  if(body.action==='disconnect')return disconnect(owner,row);
+ if(!configured)return unavailable();
  if(body.action==='connect'&&!row)return begin(owner,user.email);
  if(!row)return json({error:'Connect first'},409);
  if(body.action==='ack'&&typeof body.ticket==='string'&&row.pending===body.ticket){
@@ -138,8 +153,10 @@ async function handle(req:Request){
  return json({messages:batch.messages,ticket,more:batch.more});
 }
 Deno.serve(async(req:Request)=>{
+ if(!site)return unavailable();
  if(req.method==='OPTIONS')return new Response(null,{headers,status:204});
  if(req.method==='GET'){
+  if(!configured)return unavailable();
   let ok=false;
   try{ok=await finish(new URL(req.url).searchParams)}catch{ /* Never log credentials. */ }
   return new Response(null,{status:303,headers:{...headers,Location:site.href+'?gmail='+(ok?'connected':'failed')}});

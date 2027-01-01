@@ -19,6 +19,12 @@ async function gmailStatus(ctx,note=''){
   const result=await gmailRequest(ctx,'status');
   if(!current(ctx)||box!==$('gmail-state'))return;
   if(!result.connected)pollEpoch=-1;
+  if(result.configured===false){
+   pollEpoch=-1;
+   box.innerHTML='<p>Gmail setup is incomplete. You can still track applications manually.</p>'+
+    (result.connected?btn('gmailDisconnect','Disconnect'):'')+btn('gmailStatus','Check again');
+   return;
+  }
   const synced=result.lastSync?'Last checked '+new Date(result.lastSync).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST':'Ready for first sync';
   box.innerHTML=(result.connected?'<p>Read-only · '+e(session.email)+' · '+e(synced)+'</p><div class="flex">'+
    btn('gmailSync','Sync new mail','primary')+btn('gmailDisconnect','Disconnect')+
