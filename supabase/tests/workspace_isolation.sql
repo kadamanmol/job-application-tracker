@@ -1,4 +1,4 @@
--- Disposable Supabase staging only, after 001_workspace.sql.
+-- Disposable Supabase staging only, after migrations 001 through 003.
 -- Requires a privileged SQL session able to SET ROLE authenticated.
 -- A passing run ends with ROLLBACK. Roll back on a failed assertion as well.
 begin;
@@ -8,7 +8,34 @@ declare
   student_b uuid := gen_random_uuid();
   workspace jsonb := '{"jobs":[],"resumes":[],"queue":[],"seen":[]}';
   affected integer;
+  principal text;
+  tbl text;
 begin
+  -- Inspect grants without retrieving any customer data or token material.
+  foreach tbl in array array['public.tracker_workspaces','public.gmail_connections','public.gmail_oauth_requests']
+  loop
+    if not exists (select 1 from pg_class where oid = tbl::regclass and relrowsecurity) then
+      raise exception 'Missing row-level security on %', tbl;
+    end if;
+    foreach principal in array array['anon','authenticated'] loop
+      if principal='authenticated' and tbl='public.tracker_workspaces' then continue; end if;
+      if has_any_column_privilege(principal, tbl, 'SELECT, INSERT, UPDATE, REFERENCES')
+        or has_table_privilege(principal, tbl, 'DELETE, TRUNCATE, TRIGGER') then
+        raise exception 'Unexpected access for % on %', principal, tbl;
+      end if;
+    end loop;
+  end loop;
+  if has_column_privilege('authenticated','public.tracker_workspaces','owner','UPDATE')
+    or has_table_privilege('authenticated','public.tracker_workspaces','DELETE, TRUNCATE') then
+    raise exception 'Students may not change the owner or delete a workspace directly';
+  end if;
+  if not exists (
+    select 1 from pg_policies
+    where schemaname='storage' and tablename='objects' and cmd='DELETE'
+      and policyname='remove own tracker PDFs' and qual like '%pendingRemoval%'
+  ) then
+    raise exception 'Migration 003 must protect referenced PDF versions';
+  end if;
   if not exists (
     select 1 from storage.buckets
     where id = 'tracker-resumes' and public is false
@@ -36,6 +63,11 @@ begin
     raise exception 'Student A created a workspace for B';
   exception when insufficient_privilege then
     null;
+  end;
+  begin
+    update public.tracker_workspaces set revision=1, data=workspace - 'resumes' where owner=student_a;
+    raise exception 'An incomplete workspace was accepted';
+  exception when check_violation then null;
   end;
   update public.tracker_workspaces
     set data = workspace || '{"seen":["event-a"]}'::jsonb, revision = 1
@@ -88,6 +120,11 @@ begin
      ) then
     raise exception 'Student A isolation or saved state failed';
   end if;
+  begin
+    update public.tracker_workspaces set owner=student_b, revision=2 where owner=student_a;
+    raise exception 'Student A changed the workspace owner';
+  exception when insufficient_privilege then null;
+  end;
   reset role;
   raise notice 'Workspace isolation, revision checks and bucket settings passed';
 end
