@@ -22,6 +22,45 @@ async function click(selector){
  await wait(70);
  await until(()=>!find('[aria-busy="true"]'),'Pending action '+selector);
 }
+// ASCII fixture only. All offsets and lengths are byte counts.
+function syntheticResume(){
+ const stream=[
+  'BT /F1 12 Tf 54 730 Td',
+  '(Name: Anika Example) Tj 0 -20 Td',
+  '(Email: anika@example.invalid) Tj 0 -20 Td',
+  '(Skills: Python, SQL) Tj ET'
+ ].join('\n')+'\n';
+ const sections=[
+  '<< /Type /Catalog /Pages 2 0 R >>',
+  '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+  '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
+  '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+  '<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream'
+ ];
+ let pdf='%PDF-1.4\n';
+ const offsets=[];
+ sections.forEach((value,i)=>{
+  offsets.push(String(pdf.length).padStart(10,'0'));
+  pdf+=(i+1)+' 0 obj\n'+value+'\nendobj\n';
+ });
+ const start=pdf.length;
+ pdf+='xref\n0 6\n0000000000 65535 f \n'+offsets.map(o=>o+' 00000 n \n').join('');
+ return pdf+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF\n';
+}
+async function pdfTrial(check){
+ const app=frame.contentWindow;
+ const ctx=app.workspaceContext();
+ check('Isolated trial without cloud session',!ctx.client&&!ctx.owner);
+ const bytes=syntheticResume();
+ const blob=new Blob([bytes],{type:'application/pdf'});
+ const text=await app.extractResumePdf(blob,ctx);
+ const {profile,skills}=app.resumeSuggestions(text);
+ check('Extract one-page PDF',profile.name==='Anika Example'&&profile.email==='anika@example.invalid'&&skills.includes('SQL'));
+ let rejected=false;
+ try{await app.extractResumePdf(new Blob(['Invalid PDF'],{type:'application/pdf'}),ctx)}catch(err){rejected=err.message.includes('valid PDF')}
+ check('Reject incorrect header',rejected);
+}
+
 async function browserTrial(width){
  frame.width=String(width);
  const loaded=new Promise((resolve,reject)=>{
@@ -71,6 +110,7 @@ async function browserTrial(width){
  await click('#resumeImportSave button[type=submit]');await page('Profile');
  check('Verified profile',find('#content').textContent.includes('Aarav Example'));
  await page('Analytics');check('Statistics',find('#summary table'));
+ if(width===375)await pdfTrial(check);
 }
 run.onclick=async()=>{
  run.disabled=true;results.replaceChildren();frame.hidden=false;
