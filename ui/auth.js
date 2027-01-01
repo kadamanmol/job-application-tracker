@@ -144,7 +144,7 @@ function workspace(){
  const summary=session?'Signed in as '+e(session.email||'a student')+'. Changes are saved in your private workspace.':
   'This temporary workspace resets on refresh. Use fictional information only.';
  modal('Workspace setup','<div class="stack"><p>'+summary+'</p><small>Gmail is disconnected.</small>'+
- (session?btn('logout','Sign out of this browser'):btn('blank','Start empty')+btn('samples','Load sample records')+
+ btn('manageVersions','Manage resume storage')+(session?btn('logout','Sign out of this browser'):btn('blank','Start empty')+btn('samples','Load sample records')+
  btn('exitDemo','Leave sample workspace','primary'))+'</div>');
 }
 function authAction(a){

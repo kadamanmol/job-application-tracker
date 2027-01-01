@@ -29,6 +29,7 @@
 <script src="ui/config.js"></script>
 <script src="ui/signin.js"></script>
 <script src="ui/auth.js"></script>
+<script src="ui/storage.js"></script>
 <script>
 "use strict";
 const stages = ['Draft','Applied','Shortlisted','Assessment','Interview','Offer','Rejected','Withdrawn'];
@@ -283,7 +284,7 @@ async function action(a,id){
  if(a==='pdf'&&session){
    const c=workspaceContext();
    const r=state.resumes.find(r=>r.id===id);
-   if(!r?.path?.startsWith(c.owner+'/'))throw Error('File unavailable.');
+   if(!r||!ownedResumePath(c.owner,r.id,r.path))throw Error('File unavailable.');
    const result=await c.client.storage.from('tracker-resumes').createSignedUrl(r.path,60);
    requireCurrent(c);
    if(result.error||!result.data?.signedUrl?.startsWith('https://'))throw Error('Unable to open the PDF.');
