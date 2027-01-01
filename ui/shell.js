@@ -16,6 +16,7 @@ function render(){
  leaveScreen=null;
  Object.assign(paths,navPaths);
  const screen=screens.get(page)||screens.get('Applications');
+ const attention=state.queue.length+state.jobs.filter(j=>j.due&&openJob(j)&&j.due<=shift(indiaDay(),1)).length;
  const nav=[...screens.values()].map(({title,key})=>btn('page',icon(key,21)+(key==='mail'&&state.queue.length?'<span class="count">'+state.queue.length+'</span>':''),title===page?'active':'',title,title)).join('');
  $('nav').innerHTML='<div class="brand">'+mark+'</div>'+nav+'<div class="spacer"></div>'+
  btn('theme',icon(dark?'sun':'moon',21),'','','Switch to '+(dark?'light':'dark')+' mode')+
@@ -23,7 +24,7 @@ function render(){
  const identity=state.profile?.name||mode;
  const sub=session?'Private workspace':'Temporary · resets on refresh';
  const top='<div class="mast"><strong>Applylog</strong><div class="who"><span class="avatar">'+icon('account')+'</span><span>'+e(identity)+'<small>'+e(sub)+'</small></span></div>'+
- btn('page',icon('bell')+(state.queue.length?' '+state.queue.length:''),'notify','Needs review','Needs review')+'</div>';
+ btn('page',icon('bell')+(attention?' '+attention:''),'notify','Needs review','Review messages and upcoming deadlines')+'</div>';
  const {title,description,action,label,draw}=screen;
  const target=action==='page'?'Applications':'';
  const heading='<header class="head"><div><h1>'+e(title)+'</h1>'+(description?'<p>'+e(description)+'</p>':'')+'</div><div class="flex">'+

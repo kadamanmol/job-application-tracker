@@ -49,6 +49,25 @@ check('late stage conflict',processMessage(state,{company:'Linear',role:'Automat
 check('role mismatch',candidates(state.jobs,'Notion','Unknown').length===0);
 check('blank filters',candidates(state.jobs,'','').length===0);
 check('two roles',candidates(state.jobs,' NOTION ','').length===2);
+
+// Cross-screen acceptance checks. Use the same synthetic cohort across groups.
+state=sample(indiaDay());
+const mapJobs=mapRecords(state.jobs);
+check('map matches analytics',mapJobs.flatMap(x=>x[2]).length===metrics(state.jobs).sent);
+check('explicit opportunity type',mapType({role:'AI Intern',kind:'Internship + PPO'})==='Internship + PPO');
+check('unknown type',mapType({role:'AI Engineer'})==='Unspecified');
+check('company normalization',groupOutcomes([{...state.jobs[0],company:'Figma '},{...state.jobs[0],company:'figma'}],3).length===1);
+check('goal excludes draft',progressFor([...state.jobs,{stage:'Draft',date:indiaDay()}],1,indiaDay())===2);
+check('weekly goal matches cohort',progressFor(state.jobs,7,indiaDay())===cohort(state.jobs,7,indiaDay()).length);
+check('empty period',cohort([{stage:'Applied',date:''}],7,indiaDay()).length===0);
+check('100 roles in one type',mapRecords(Array.from({length:100},(_,i)=>({...state.jobs[0],id:String(i)})))[0][2].length===100);
+page='Profile';render();check('profile targets',node('content').innerHTML.includes('Daily goal'));
+state.tracks=[{id:'t1',name:'Data',resume:'r1'}];state.activeTrack='t1';
+jobForm();check('new role uses profile preference',node('dialog').innerHTML.includes('value="r1" selected'));
+jobForm(state.jobs[0]);check('old submission unchanged',node('dialog').innerHTML.includes('value="r2" selected'));
+page='Applications';view='Table';render();check('compact folder',node('records').innerHTML.includes('class="folder"'));
+page='Needs review';render();check('separate follow-ups',node('content').innerHTML.includes('No receipt')&&node('content').innerHTML.includes('Waiting 7+ days'));
+state=empty();page='Application map';render();check('empty map',node('content').innerHTML.includes('No submitted roles'));
 return results;
 `;
 const source = harness + script.slice(0, script.lastIndexOf('\nstart();')) + '\n' + run;

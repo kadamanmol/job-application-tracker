@@ -29,3 +29,10 @@
 .folder .flex .editRecord{background:#ddc5f7;color:#21162d}
 @media(max-width:1040px){.deskSplit{display:block}.folder{display:none}.deskSplit .role,.deskSplit .file{max-width:36vw}.selected{background:none}}
 @media(max-width:760px){.deskTotals{display:grid;grid-template-columns:1fr 1fr;gap:18px}.deskTotals>div:nth-child(3){border:0;padding:0}.deskTotals .spark{display:none}.deskSplit .role{max-width:47vw}}
+.folder ol{gap:4px}
+.folder li{min-width:0}
+.folder .paper span{min-width:0}
+.folder .paper:focus-visible{outline-offset:-4px}
+.deskSplit .scroll{max-height:75vh}
+.deskSplit thead{position:sticky;top:0;z-index:1}
+@media(max-width:1040px){.deskSplit .scroll{max-height:none}}

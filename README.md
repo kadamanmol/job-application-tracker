@@ -6,9 +6,18 @@ Job Application Tracker is a web app prototype for engineering students and earl
 
 > **Project status — interactive prototype.** [Applylog](index.html) is the working name. The sample workspace runs without a build step. Live Gmail sync, a production deployment and security review are pending. All employer activity in the demo is fictional.
 
+### Design review
+
+[Delivery groups and merge order](docs/delivery-groups.md) describe the six independent UI branches, shared foundation, review candidate and remaining integration work. The combined candidate is `ui/review`. Review the combined candidate once before promotion to `develop`.
+
+- **Applications** has a desktop folder with the snapshot, submitted resume and recent history. Narrow screens open a detail dialog. The table, board and calendar use the same records.
+- **Application map** groups submitted roles by opportunity type. Select a type or scroll between types, select a role and open the underlying record. Use the arrows for additional types and roles. Legacy records with no clear type appear as Unspecified. Pause motion or use the system reduced-motion preference.
+- **Needs review** collects uncertain test messages, missing receipts, waits and deadlines. Log a phone call or message manually. The bell includes the review queue and open deadlines through tomorrow.
+- **Resumes** and **Analytics** compare versions and submission outcomes. **Profile** sets targets and a preferred resume for new manual submissions. Editing existing roles keeps their original selection.
+
 ### Try the first build
 
-Serve [index.html](index.html) as a static page from a private HTTPS origin. GitHub's file viewer displays source. Opening the repository does not deploy the app.
+Serve [index.html](index.html) together with the [ui directory](ui/) and its relative paths from a private HTTPS origin. GitHub's file viewer displays source. Opening the repository does not deploy the app.
 
 1. Explore **Applications** in Table, Board and Calendar views. Open a role, change the stage and add a deadline.
 2. In **Needs review**, choose one of the two sample roles for a message. Confirm the update and check **Analytics**.
@@ -36,6 +45,7 @@ The first build uses plain HTML, CSS and JavaScript. It includes an optional Sup
 14. [Future releases](#future-releases)
 15. [Contributing](#contributing)
 16. [License](#license)
+17. [Delivery groups and acceptance checks](docs/delivery-groups.md)
 
 ## The problem
 

@@ -46,6 +46,7 @@ function detail(j){
 }
 function jobForm(j={},mail=null){
  const newItem=!j.id;
+ if(newItem&&!mail&&extensions.defaultResume) j={...j,resume:extensions.defaultResume()};
  modal(newItem?'New application':'Edit application','<form id="job" data-id="'+e(j.id)+'" data-mail="'+e(mail?.id)+'"><div class="fields">'+
  input('Company','company',j.company||mail?.company,'text','required maxlength="90"')+
  input('Job title','role',j.role||mail?.role,'text','required maxlength="140"')+
@@ -91,7 +92,7 @@ function deskSummary(){
 function folder(j){
  const r=state.resumes.find(v=>v.id===j.resume);
  const recent=j.history.slice(0,3).reverse();
- const timeline=recent.map(h=>'<li>'+e(h.detail)+'<small>'+e(new Date(h.at).toLocaleDateString('en-GB',{timeZone:'Asia/Kolkata',day:'numeric',month:'short'}))+'</small></li>').join('');
+ const timeline=recent.map(h=>'<li>'+e(h.detail.length>52?h.detail.slice(0,49)+'…':h.detail)+'<small>'+e(new Date(h.at).toLocaleDateString('en-GB',{timeZone:'Asia/Kolkata',day:'numeric',month:'short'}))+'</small></li>').join('');
  const paper=(a,id,title,sub)=>btn(a,icon('doc',17)+'<span>'+e(title)+'<small>'+e(sub)+'</small></span>','paper',id);
  return '<aside class="folder" aria-live="polite"><div class="tab">'+icon('apps',16)+e(j.reference||j.kind||'Application')+'</div>'+
  '<div class="role">'+titleOf(j)+'</div><div class="papers">'+paper('detail',j.id,'Job description',j.jd?'View snapshot':'No snapshot')+

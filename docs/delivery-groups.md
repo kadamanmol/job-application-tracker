@@ -17,6 +17,17 @@ Use `ui/foundation` as the common parent for the design branches. Each feature o
 | 06 · Student setup | `ui/profile` · profile | Verify personal and education fields, skills, links and location preferences, set targets and switch professional profiles |
 | 07 · Integration | `ui/review` · cross-feature tests and release notes | Validate the combined experience on synthetic records before promotion |
 
+## Review candidate
+
+All six web feature branches are included as parents of the integration candidate. The candidate also binds the active profile to new manual applications and connects the notification bell to the deadline list. It includes the combined test suite. The shared foundation contains working fallbacks for the existing screens, so each feature can be inspected on its own.
+
+| Review | Check before merging |
+| --- | --- |
+| Desk to map | Add two roles at one employer and one draft. Expect two submissions, one employer and no draft in the map. Edit the role from the map and check all three Desk views. |
+| Profile to resume | Create two resume labels. Set the second as the preferred version. Existing records retain the first. A new manual submission defaults to the second. |
+| Inbox to analytics | Link an ambiguous response once. Check the timeline and metrics. A receipt alone does not add a positive outcome. |
+| Rendering | Inspect desktop and narrow widths in both themes. Verify keyboard focus, mobile detail dialogs, pause, reduced motion, thread clearance and all map pages. |
+
 ## Shared contract
 
 - Read `state.jobs`, `state.resumes` and `state.queue`. Save a cloned workspace through `save` and retain the revision check. Keep transient selections out of persisted data. Render user content through the escaping helpers.
