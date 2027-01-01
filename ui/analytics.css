@@ -1,1 +1,8 @@
-/* analytics page styles */
+.outcomes{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding:20px 24px;background:linear-gradient(125deg,#372747,#211928);color:#f4e9ff;border-radius:17px;margin:0 0 20px}
+.outcomes span,.rateBar{display:flex;align-items:center;gap:10px;font-size:13px}
+.outcomes strong{font-size:24px;font-weight:560;color:#e0c1ff}
+#summary .panel{margin-bottom:14px}
+#summary .stat{border-radius:18px}
+.rateBar meter{width:72px;height:12px}
+.rateBar meter::-webkit-meter-optimum-value{background:#9464d5}
+@media(max-width:800px){.outcomes{grid-template-columns:1fr 1fr}.outcomes span{display:grid;gap:3px}}
