@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="ui/analytics.css">
 <link rel="stylesheet" href="ui/profile.css">
 <link rel="stylesheet" href="ui/signin.css">
+<link rel="stylesheet" href="ui/deadlines.css">
 </head>
 <body class="auth-screen">
 <nav id="nav" aria-label="Workspace"></nav>
@@ -29,6 +30,7 @@
 <script src="ui/config.js"></script>
 <script src="ui/signin.js"></script>
 <script src="ui/auth.js"></script>
+<script src="ui/deadlines.js"></script>
 <script>
 "use strict";
 const stages = ['Draft','Applied','Shortlisted','Assessment','Interview','Offer','Rejected','Withdrawn'];
@@ -60,6 +62,8 @@ function revise(job,patch,at,reason,correction=false){
   if(positive.includes(next.stage) && !next.milestones.includes(next.stage)) next.milestones.push(next.stage);
   if(next.stage==='Draft'){next.date='';next.time='';next.confirmed=false;}
   if(!openJob(next)) next.due='';
+  if(!next.due || (job.due!==next.due && !Object.hasOwn(patch,'dueTime')))next.dueTime='';
+  if(job.due!==next.due||job.dueTime!==next.dueTime)delete next.noticeKey;
   const moved = job.stage!==next.stage;
   const detail = (moved ? (job.stage ? job.stage+' → ' : '')+next.stage+' · ' : '')+reason;
   next.history=[{at,detail},...(job.history || [])];
@@ -95,7 +99,7 @@ function processMessage(state,mail,at,choice){
     return 'Needs review';
   }
   const patch=event==='Receipt'?{confirmed:true,...(job.stage==='Draft'?{stage:'Applied'}:{})}:{stage:event};
-  if(mail.due && ['Interview','Assessment'].includes(event))patch.due=mail.due;
+  if(mail.due && ['Interview','Assessment'].includes(event)){patch.due=mail.due;patch.dueTime=mail.dueTime||'';}
   state.jobs[state.jobs.indexOf(job)] = revise(job,patch,at,(choice?'Reviewed':'Matched')+' message · '+event);
   state.seen.push(mail.id);
   state.queue=state.queue.filter(q=>q.id!==mail.id);
@@ -305,6 +309,8 @@ function applyForm(next,fields,id,mailId,now){
  patch.confirmed=fields.confirmed==='on';
  patch.date=fields.date||'';
  patch.due=fields.due||'';
+ if(fields.dueTime&&!patch.due)throw Error('Enter a deadline date with the time.');
+ patch.dueTime=patch.due?fields.dueTime||'':'';
  patch.time=patch.date===old?.date?old.time:patch.date===indiaDay()?timeNow():'00:00';
  const changes=[];
  if(old&&old.resume!==patch.resume)changes.push('resume '+resumeName(old.resume)+' → '+resumeName(patch.resume));
@@ -331,6 +337,7 @@ async function handleForm(f){
   return save(next,'Application saved');
  }
  if(f.id==='resume')return addVersion(next,v.pdf,v.name);
+ if(['simulate','review'].includes(f.id)&&v.dueTime&&!v.due)throw Error('Enter a deadline date with the time.');
  if(f.id==='simulate'){
   if(!v.text||!v.company)throw Error('Provide a company and sample message.');
   const m={...v,id:uid(),event:classify(v.text)};
@@ -339,7 +346,7 @@ async function handleForm(f){
  if(f.id==='review'){
   const mail=next.queue.find(m=>m.id===id);
   if(!mail)throw Error('This message has already been handled.');
-  const msg=processMessage(next,{...mail,event:v.event,due:v.due},stamp(),v.match);
+  const msg=processMessage(next,{...mail,event:v.event,due:v.due,dueTime:v.dueTime},stamp(),v.match);
   return save(next,msg);
  }
 }

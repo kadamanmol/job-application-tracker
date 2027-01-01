@@ -6,13 +6,12 @@ screenFor('Needs review', 'mail', 'Check incoming updates before they change you
  }).join('');
  const pending=state.jobs.filter(j=>submitted(j)&&!j.confirmed);
  const stale=state.jobs.filter(j=>waiting(j));
- const due=state.jobs.filter(j=>j.due&&openJob(j)).sort((a,b)=>a.due.localeCompare(b.due));
- const list=(label,items,showDate)=>'<details class="reminders" '+(showDate?'open':'')+'><summary>'+label+' · '+items.length+'</summary>'+
- (items.map(j=>btn('detail',titleOf(j)+(showDate?'<small class="'+(j.due<=indiaDay()?'urgent':'')+'">'+(j.due<indiaDay()?'Overdue · ':j.due===indiaDay()?'Today · ':'')+dayLabel(j.due)+'</small>':chip(j.stage)),'role',j.id)).join('')||'<p>Nothing here right now.</p>')+'</details>';
+ const list=(label,items)=>'<details class="reminders"><summary>'+label+' · '+items.length+'</summary>'+
+  (items.map(j=>btn('detail',titleOf(j)+chip(j.stage),'role',j.id)).join('')||'<p>Nothing here right now.</p>')+'</details>';
  $('content').innerHTML='<div class="reviewGrid"><section class="stack"><div class="row"><h2>Unmatched messages · '+state.queue.length+'</h2></div>'+
  (mail||blank('All caught up','Uncertain matches will appear here.'))+
  '<small>Test messages only. Gmail is disconnected. No emails are sent.</small></section><section class="panel pad"><div class="flex"><h2>Follow up</h2>'+
- btn('logContact','Log a call or message')+'</div>'+list('Deadlines · IST',due,true)+list('No receipt',pending)+list('Waiting 7+ days',stale)+'<small>A receipt confirms submission. It does not count as a positive response.</small></section></div>';
+ btn('logContact','Log a call or message')+'</div>'+deadlinePanel()+list('No receipt',pending)+list('Waiting 7+ days',stale)+'<small>A receipt confirms submission. It does not count as a positive response.</small></section></div>';
 });
 extensions.actions.logContact=()=>{
  if(!state.jobs.length)return flash('Add an application before logging a response.');
@@ -34,8 +33,8 @@ function messageForm(m){
    input('Company','company','','text','required maxlength="90"')+
    input('Role if known','role','','text','maxlength="140"')+
    area('Message text','text','','required maxlength="1800" placeholder="Please complete the coding assessment…"')+
-   input('Known deadline','due','','date')+'</div>'+submit('Classify message')+'</form>');return;
+   input('Known deadline','due','','date')+input('Time · IST','dueTime','','time')+'</div>'+submit('Classify message')+'</form>');return;
  }
  const sorted=[...state.jobs].sort((a,b)=>Number(normalize(b.company)===normalize(m.company))-Number(normalize(a.company)===normalize(m.company)));
- modal('Review message','<form id="review" data-id="'+e(m.id)+'"><div class="stack"><b>'+e(m.company)+'</b><p>'+e(m.text)+'</p><label>Link to application<select name="match" required>'+opt('','Select a role','')+sorted.map(j=>opt(j.id,j.company+' · '+j.role+' · '+dayLabel(j.date),'')).join('')+'</select></label><label>Update<select name="event" required>'+opt('','Choose an update',m.event)+opts(['Receipt',...positive,'Rejected'],m.event)+'</select></label>'+input('Known deadline','due',m.due,'date')+btn('newFromMail','Create a new application instead','',m.id)+'</div>'+submit('Apply update',btn('dismiss','Dismiss','ghost danger',m.id))+'</form>');
+ modal('Review message','<form id="review" data-id="'+e(m.id)+'"><div class="stack"><b>'+e(m.company)+'</b><p>'+e(m.text)+'</p><label>Link to application<select name="match" required>'+opt('','Select a role','')+sorted.map(j=>opt(j.id,j.company+' · '+j.role+' · '+dayLabel(j.date),'')).join('')+'</select></label><label>Update<select name="event" required>'+opt('','Choose an update',m.event)+opts(['Receipt',...positive,'Rejected'],m.event)+'</select></label>'+input('Known deadline','due',m.due,'date')+input('Time · IST','dueTime',m.dueTime,'time')+btn('newFromMail','Create a new application instead','',m.id)+'</div>'+submit('Apply update',btn('dismiss','Dismiss','ghost danger',m.id))+'</form>');
 }

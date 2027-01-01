@@ -1,0 +1,5 @@
+.deadlineJump{white-space:normal;overflow-wrap:anywhere;text-align:left;justify-content:flex-start;padding:11px 16px;margin:0 0 18px;width:100%;border-color:color-mix(in srgb,var(--gold) 35%,var(--line));background:color-mix(in srgb,var(--gold) 7%,var(--panel));color:var(--gold)}
+.deadlineItem{padding:6px 0 12px;border-bottom:1px solid var(--line)}
+.deadlineItem .role{border:0;flex-wrap:wrap}
+.deadlineItem .flex{gap:5px}
+.deadlineItem .flex button{font-size:12px;padding:7px 9px}
